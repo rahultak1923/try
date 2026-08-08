@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aditya Rao — Digital Marketing Strategist</title>
+<meta name="description" content="Aditya Rao — Digital Marketing Strategist based in Jaipur, India. SEO, Google & Meta Ads, Content, Email and Analytics that turn clicks into customers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#0B1120;
+  --surface:#121A2E;
+  --surface-2:#0F1728;
+  --border:rgba(232,234,240,0.09);
+  --text:#E7EAF2;
+  --muted:#8B93A8;
+  --teal:#2DD4BF;
+  --teal-dim:rgba(45,212,191,0.14);
+  --coral:#FF6B4A;
+  --coral-dim:rgba(255,107,74,0.14);
+  --radius:14px;
+  --font-display:'Space Grotesk',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --maxw:1160px;
+  --shadow:0 20px 60px -20px rgba(0,0,0,0.5);
+}
+html[data-theme="light"]{
+  --bg:#F5F6FA;
+  --surface:#FFFFFF;
+  --surface-2:#EEF0F6;
+  --border:rgba(20,24,43,0.09);
+  --text:#14182B;
+  --muted:#5B6178;
+  --teal-dim:rgba(13,148,136,0.12);
+  --coral-dim:rgba(255,107,74,0.12);
+  --shadow:0 20px 50px -24px rgba(20,24,43,0.25);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  transition:background .35s ease,color .35s ease;
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;}
+ul{list-style:none;}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px;}
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--teal);
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px var(--teal-dim);}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:700;letter-spacing:-.01em;line-height:1.08;}
+.section-tag{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.section-title{font-size:clamp(28px,4vw,42px);margin-top:8px;max-width:620px;}
+.section-head{margin-bottom:48px;}
+.section{padding:110px 0;position:relative;}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 26px;border-radius:999px;
+  font-weight:600;font-size:15px;
+  transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
+  white-space:nowrap;
+}
+.btn-primary{background:var(--teal);color:#04201C;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px -10px rgba(45,212,191,.55);}
+.btn-ghost{border:1px solid var(--border);color:var(--text);}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal);}
+.btn-coral{background:var(--coral);color:#2A0D05;}
+.btn-coral:hover{transform:translateY(-2px);box-shadow:0 12px 28px -10px rgba(255,107,74,.55);}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important;}
+}
+
+/* ============ HEADER ============ */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  border-bottom:1px solid transparent;
+  backdrop-filter:blur(14px);
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  transition:border-color .3s ease;
+}
+header.scrolled{border-bottom-color:var(--border);}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;max-width:var(--maxw);margin:0 auto;}
+.logo{font-family:var(--font-display);font-weight:700;font-size:19px;display:flex;align-items:center;gap:10px;}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--coral));display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:13px;font-weight:700;color:#08131A;}
+.nav-links{display:flex;gap:34px;font-size:14.5px;font-weight:500;}
+.nav-links a{position:relative;color:var(--muted);transition:color .2s ease;}
+.nav-links a:hover{color:var(--text);}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--teal);transition:width .25s ease;}
+.nav-links a:hover::after{width:100%;}
+.nav-actions{display:flex;align-items:center;gap:14px;}
+.theme-toggle{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  transition:border-color .2s ease, transform .2s ease;
+}
+.theme-toggle:hover{border-color:var(--teal);transform:rotate(15deg);}
+.hamburger{display:none;flex-direction:column;gap:5px;width:24px;}
+.hamburger span{height:2px;background:var(--text);border-radius:2px;}
+.mobile-menu{display:none;flex-direction:column;gap:2px;background:var(--surface);border-top:1px solid var(--border);padding:10px 24px 20px;}
+.mobile-menu a{padding:12px 0;border-bottom:1px solid var(--border);font-size:15px;}
+.mobile-menu.open{display:flex;}
+
+@media(max-width:860px){
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+}
+
+/* ============ HERO ============ */
+.hero{
+  padding:168px 0 100px;
+  position:relative;
+  overflow:hidden;
+}
+.hero-grid-bg{
+  position:absolute;inset:0;
+  background-image:linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 70% 55% at 50% 20%, black 40%, transparent 90%);
+  opacity:.7;
+  pointer-events:none;
+}
+.hero-inner{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;}
+.hero-copy h1{font-size:clamp(38px,5.4vw,60px);margin-top:18px;}
+.hero-copy h1 .accent{color:var(--teal);}
+.hero-copy p{color:var(--muted);font-size:17px;max-width:520px;margin-top:20px;}
+.hero-actions{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap;}
+.hero-stats{display:flex;gap:36px;margin-top:56px;flex-wrap:wrap;}
+.stat-num{font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--text);}
+.stat-num span.plus{color:var(--teal);}
+.stat-label{font-size:12.5px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.08em;margin-top:4px;}
+
+/* signature: growth chart panel */
+.chart-panel{
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  padding:22px 22px 18px;box-shadow:var(--shadow);
+}
+.chart-panel-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+.chart-panel-head .label{font-family:var(--font-mono);font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+.chart-panel-head .value{font-family:var(--font-mono);font-size:22px;color:var(--teal);font-weight:500;}
+.chart-svg path.line{
+  fill:none;stroke:var(--teal);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:600;stroke-dashoffset:600;
+  animation:draw 2.2s ease forwards .3s;
+}
+.chart-svg path.area{fill:url(#areaGrad);opacity:0;animation:fadeIn 1s ease forwards 1.6s;}
+.chart-svg .dot{fill:var(--coral);animation:popIn .4s ease forwards 2.3s;opacity:0;transform-origin:center;}
+@keyframes draw{to{stroke-dashoffset:0;}}
+@keyframes fadeIn{to{opacity:1;}}
+@keyframes popIn{to{opacity:1;transform:scale(1);}}
+.chart-legend{display:flex;justify-content:space-between;margin-top:10px;font-family:var(--font-mono);font-size:11px;color:var(--muted);}
+.chart-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;}
+.chart-kpi{background:var(--surface-2);border-radius:10px;padding:10px 12px;}
+.chart-kpi .k{font-family:var(--font-mono);font-size:11px;color:var(--muted);}
+.chart-kpi .v{font-family:var(--font-display);font-size:16px;margin-top:2px;}
+.chart-kpi .v.up{color:var(--teal);}
+
+@media(max-width:900px){
+  .hero-inner{grid-template-columns:1fr;}
+  .hero{padding-top:140px;}
+}
+
+/* ============ TICKER ============ */
+.ticker-wrap{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:22px 0;overflow:hidden;background:var(--surface-2);}
+.ticker-track{display:flex;gap:56px;white-space:nowrap;width:max-content;animation:scroll 28s linear infinite;}
+.ticker-track span{font-family:var(--font-mono);font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;}
+.ticker-track span::before{content:"↗";color:var(--teal);}
+@keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ============ ABOUT ============ */
+.about-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:64px;align-items:start;}
+.avatar-card{
+  position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--border);
+  aspect-ratio:4/5;background:linear-gradient(160deg,var(--surface),var(--surface-2));
+  display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);
+}
+.avatar-mono{font-family:var(--font-display);font-size:120px;font-weight:700;background:linear-gradient(160deg,var(--teal),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.avatar-badge{
+  position:absolute;bottom:18px;left:18px;right:18px;
+  background:color-mix(in srgb, var(--bg) 70%, transparent);backdrop-filter:blur(10px);
+  border:1px solid var(--border);border-radius:12px;padding:12px 14px;
+  font-family:var(--font-mono);font-size:12.5px;
+}
+.about-copy p{color:var(--muted);margin-bottom:18px;font-size:16px;}
+.about-list{display:flex;flex-direction:column;gap:12px;margin:26px 0;}
+.about-list li{display:flex;gap:12px;font-size:15px;color:var(--text);}
+.about-list li::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:2px;background:var(--teal);}
+.tag-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px;}
+.tag{
+  font-family:var(--font-mono);font-size:12.5px;padding:7px 13px;border-radius:8px;
+  border:1px solid var(--border);color:var(--muted);
+}
+
+/* ============ SERVICES ============ */
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.service-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:28px 24px;transition:transform .25s ease, border-color .25s ease;
+}
+.service-card:hover{transform:translateY(-5px);border-color:var(--teal);}
+.service-icon{
+  width:44px;height:44px;border-radius:11px;background:var(--teal-dim);
+  display:flex;align-items:center;justify-content:center;margin-bottom:18px;color:var(--teal);
+}
+.service-card h3{font-size:18px;margin-bottom:10px;}
+.service-card p{color:var(--muted);font-size:14.5px;margin-bottom:16px;}
+.service-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.service-tags span{font-family:var(--font-mono);font-size:11px;color:var(--muted);background:var(--surface-2);padding:4px 8px;border-radius:6px;}
+
+@media(max-width:900px){.services-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.services-grid,.about-grid{grid-template-columns:1fr;}}
+
+/* ============ TESTIMONIALS ============ */
+.testi-wrap{position:relative;max-width:760px;margin:0 auto;}
+.testi-track{overflow:hidden;}
+.testi-slides{display:flex;transition:transform .5s cubic-bezier(.65,0,.35,1);}
+.testi-slide{flex:0 0 100%;padding:6px;}
+.testi-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:38px;text-align:center;box-shadow:var(--shadow);
+}
+.stars{color:var(--coral);letter-spacing:3px;margin-bottom:16px;font-size:15px;}
+.testi-card p.quote{font-size:17px;color:var(--text);max-width:560px;margin:0 auto 24px;}
+.testi-person{display:flex;align-items:center;justify-content:center;gap:12px;}
+.testi-avatar{
+  width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--coral));
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:600;color:#08131A;font-size:13px;
+}
+.testi-name{font-weight:600;font-size:14.5px;}
+.testi-role{font-size:12.5px;color:var(--muted);}
+.testi-nav{display:flex;justify-content:center;gap:14px;margin-top:28px;}
+.testi-arrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;transition:border-color .2s ease;}
+.testi-arrow:hover{border-color:var(--teal);color:var(--teal);}
+.testi-dots{display:flex;gap:7px;align-items:center;}
+.testi-dot{width:7px;height:7px;border-radius:50%;background:var(--border);transition:background .2s ease, width .2s ease;}
+.testi-dot.active{background:var(--teal);width:20px;border-radius:4px;}
+
+/* ============ CONTACT ============ */
+.contact-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;}
+.contact-info-item{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--border);}
+.contact-info-item .ic{width:38px;height:38px;border-radius:10px;background:var(--teal-dim);color:var(--teal);display:flex;align-items:center;justify-content:center;flex:none;}
+.contact-info-item .k{font-family:var(--font-mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
+.contact-info-item .v{font-size:15px;margin-top:2px;}
+.social-row{display:flex;gap:12px;margin-top:24px;}
+.social-row a{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;transition:border-color .2s ease,color .2s ease;}
+.social-row a:hover{border-color:var(--teal);color:var(--teal);}
+
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:34px;box-shadow:var(--shadow);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.field{margin-bottom:18px;}
+.field label{font-size:13px;color:var(--muted);margin-bottom:7px;display:block;}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;color:var(--text);font-family:var(--font-body);font-size:14.5px;
+  transition:border-color .2s ease;
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--teal);}
+.field textarea{resize:vertical;min-height:110px;}
+.checkbox-row{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin-bottom:22px;}
+.checkbox-row input{margin-top:3px;}
+.form-note{font-size:12px;color:var(--muted);margin-top:12px;text-align:center;}
+.form-success{display:none;text-align:center;padding:30px 10px;}
+.form-success .tick{width:56px;height:56px;border-radius:50%;background:var(--teal-dim);color:var(--teal);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px;}
+.form-success h3{margin-bottom:10px;}
+.form-success p{color:var(--muted);font-size:14.5px;margin-bottom:20px;}
+
+@media(max-width:900px){.contact-grid{grid-template-columns:1fr;}.form-row{grid-template-columns:1fr;}}
+
+/* ============ FOOTER ============ */
+footer{border-top:1px solid var(--border);padding:70px 0 30px;background:var(--surface-2);}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;margin-bottom:50px;}
+.footer-brand p{color:var(--muted);font-size:14px;margin-top:14px;max-width:280px;}
+.footer-col h4{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:16px;font-family:var(--font-mono);font-weight:500;}
+.footer-col a{display:block;font-size:14px;color:var(--muted);padding:6px 0;transition:color .2s ease;}
+.footer-col a:hover{color:var(--teal);}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:26px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);flex-wrap:wrap;gap:10px;}
+.footer-bottom .v{font-family:var(--font-mono);}
+@media(max-width:760px){.footer-grid{grid-template-columns:1fr 1fr;}}
+
+/* ============ CHAT WIDGET ============ */
+.chat-fab{
+  position:fixed;bottom:24px;right:24px;z-index:200;
+  width:58px;height:58px;border-radius:50%;background:var(--teal);color:#04201C;
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+  box-shadow:0 14px 32px -10px rgba(45,212,191,.6);
+  transition:transform .25s ease;
+}
+.chat-fab:hover{transform:scale(1.07);}
+.chat-panel{
+  position:fixed;bottom:94px;right:24px;z-index:200;width:320px;max-width:calc(100vw - 32px);
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);
+  display:none;flex-direction:column;overflow:hidden;
+}
+.chat-panel.open{display:flex;}
+.chat-head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center;}
+.chat-head .dot{width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px var(--teal-dim);}
+.chat-head b{font-size:14px;}
+.chat-head small{display:block;color:var(--muted);font-size:11.5px;}
+.chat-body{padding:16px 18px;max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;}
+.chat-msg{font-size:13.5px;padding:10px 13px;border-radius:12px;max-width:88%;line-height:1.5;}
+.chat-msg.bot{background:var(--surface-2);align-self:flex-start;border-bottom-left-radius:4px;}
+.chat-msg.user{background:var(--teal-dim);color:var(--text);align-self:flex-end;border-bottom-right-radius:4px;}
+.chat-chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 18px 14px;}
+.chat-chip{font-size:12px;padding:7px 11px;border-radius:999px;border:1px solid var(--border);color:var(--muted);transition:border-color .2s ease,color .2s ease;}
+.chat-chip:hover{border-color:var(--teal);color:var(--teal);}
+.chat-foot{padding:9px 18px;border-top:1px solid var(--border);font-family:var(--font-mono);font-size:10.5px;color:var(--muted);text-align:center;}
+
+/* reveal-on-scroll */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease, transform .7s ease;}
+.reveal.visible{opacity:1;transform:none;}
+</style>
+</head>
+<body>
+
+<header id="header">
+  <nav class="nav">
+    <a href="#home" class="logo"><span class="logo-mark">AR</span>Aditya Rao</a>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#testimonials">Results</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
+      <a href="#contact" class="btn btn-primary" style="padding:10px 20px;font-size:14px;">Hire Me</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#testimonials">Results</a>
+    <a href="#contact">Contact</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-grid-bg"></div>
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow">Booking Q3 2026 marketing slots</span>
+      <h1>Turning Clicks Into<br><span class="accent">Paying Customers</span></h1>
+      <p>I'm Aditya Rao, a data-driven Digital Marketing Strategist based in Jaipur, India. I build SEO, paid ads and content systems that lower acquisition cost and compound growth month over month.</p>
+      <div class="hero-actions">
+        <a href="#services" class="btn btn-primary">See My Services</a>
+        <a href="#contact" class="btn btn-ghost">Get a Free Audit</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num" data-count="3"><span class="plus">+</span></div>
+          <div class="stat-label">Years Experience</div>
+        </div>
+        <div>
+          <div class="stat-num" data-count="120"><span class="plus">+</span></div>
+          <div class="stat-label">Campaigns Launched</div>
+        </div>
+        <div>
+          <div class="stat-num"><span class="prefix"></span><span data-count="48" data-decimal="1"></span><span class="suffix">x</span></div>
+          <div class="stat-label">Avg. Client ROAS</div>
+        </div>
+        <div>
+          <div class="stat-num" data-count="45"><span class="plus">+</span></div>
+          <div class="stat-label">Happy Clients</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-panel">
+      <div class="chart-panel-head">
+        <div>
+          <div class="label">Organic + Paid Conversions</div>
+        </div>
+        <div class="value">▲ 214%</div>
+      </div>
+      <svg class="chart-svg" viewBox="0 0 320 140" width="100%" height="140">
+        <defs>
+          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path class="area" d="M0,120 L30,110 L65,116 L100,90 L135,96 L170,64 L205,70 L240,38 L275,44 L320,10 L320,140 L0,140 Z"/>
+        <path class="line" d="M0,120 L30,110 L65,116 L100,90 L135,96 L170,64 L205,70 L240,38 L275,44 L320,10"/>
+        <circle class="dot" cx="320" cy="10" r="5"/>
+      </svg>
+      <div class="chart-legend"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span></div>
+      <div class="chart-kpis">
+        <div class="chart-kpi"><div class="k">CTR</div><div class="v up">6.2%</div></div>
+        <div class="chart-kpi"><div class="k">CPA</div><div class="v up">↓ 38%</div></div>
+        <div class="chart-kpi"><div class="k">ROAS</div><div class="v up">4.8x</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker-wrap">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="wrap about-grid">
+    <div class="avatar-card reveal">
+      <div class="avatar-mono">AR</div>
+      <div class="avatar-badge">📍 Jaipur, India — Open for freelance &amp; retainer work</div>
+    </div>
+    <div class="about-copy">
+      <span class="section-tag">About Me</span>
+      <h2 class="section-title">Strategy first, spreadsheets always</h2>
+      <p class="reveal">I'm Aditya, a digital marketing strategist who treats every rupee of ad spend like it's my own. Over the last 3 years I've planned and run campaigns across search, social and email for D2C brands, real estate developers and local service businesses — always tracking back to revenue, not just impressions.</p>
+      <p class="reveal">I care about the boring stuff that actually moves the needle: clean tracking, tight audience segments, landing pages that load fast and copy that speaks like a person, not a brochure.</p>
+      <ul class="about-list reveal">
+        <li>3+ years running SEO, Google Ads and Meta Ads for growing brands</li>
+        <li>Managed ₹1.8Cr+ in cumulative ad spend across 120+ campaigns</li>
+        <li>Built email flows that recovered 22% of abandoned carts on average</li>
+        <li>Fluent in GA4, Search Console, SEMrush, Ahrefs and Looker Studio reporting</li>
+        <li>Obsessed with CRO — every landing page is a hypothesis to test</li>
+      </ul>
+      <div class="tag-row reveal">
+        <span class="tag">Google Ads</span><span class="tag">Meta Ads</span><span class="tag">SEO</span>
+        <span class="tag">GA4</span><span class="tag">SEMrush</span><span class="tag">Ahrefs</span>
+        <span class="tag">Mailchimp</span><span class="tag">HubSpot</span><span class="tag">Canva</span>
+        <span class="tag">Looker Studio</span><span class="tag">Zapier</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section" id="services" style="background:var(--surface-2);">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-tag">What I Do</span>
+      <h2 class="section-title">Full-funnel marketing, handled end to end</h2>
+    </div>
+    <div class="services-grid">
+
+      <div class="service-card reveal">
+        <div class="service-icon">🔍</div>
+        <h3>SEO &amp; Organic Growth</h3>
+        <p>Technical audits, keyword research and content strategy that build durable, compounding organic traffic.</p>
+        <div class="service-tags"><span>On-Page</span><span>Technical SEO</span><span>Link Building</span><span>Local SEO</span></div>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-icon">🎯</div>
+        <h3>Google &amp; Meta Ads</h3>
+        <p>Full-funnel paid campaigns with tight audience targeting, A/B tested creatives and daily budget optimization.</p>
+        <div class="service-tags"><span>Search Ads</span><span>Performance Max</span><span>Meta Ads</span><span>Retargeting</span></div>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-icon">📱</div>
+        <h3>Social Media Marketing</h3>
+        <p>Content calendars, community management and paid social that build brand presence and real engagement.</p>
+        <div class="service-tags"><span>Instagram</span><span>LinkedIn</span><span>Reels Strategy</span><span>Community</span></div>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-icon">✍️</div>
+        <h3>Content &amp; Copywriting</h3>
+        <p>Blog posts, landing pages and ad copy written to rank, convert and sound like an actual human being.</p>
+        <div class="service-tags"><span>Blog Strategy</span><span>Landing Pages</span><span>Ad Copy</span><span>Email Copy</span></div>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-icon">✉️</div>
+        <h3>Email Marketing &amp; Automation</h3>
+        <p>Lifecycle flows, segmentation and newsletters that turn one-time buyers into repeat customers.</p>
+        <div class="service-tags"><span>Klaviyo</span><span>Mailchimp</span><span>Drip Flows</span><span>Segmentation</span></div>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-icon">📊</div>
+        <h3>Analytics, CRO &amp; Reporting</h3>
+        <p>Clean GA4 tracking, conversion-rate experiments and monthly dashboards that show exactly what's working.</p>
+        <div class="service-tags"><span>GA4</span><span>A/B Testing</span><span>Heatmaps</span><span>Dashboards</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" id="testimonials">
+  <div class="wrap">
+    <div class="section-head reveal" style="text-align:center;">
+      <span class="section-tag">Client Results</span>
+      <h2 class="section-title" style="margin-left:auto;margin-right:auto;">What clients say after working together</h2>
+    </div>
+    <div class="testi-wrap reveal">
+      <div class="testi-track">
+        <div class="testi-slides" id="testiSlides">
+
+          <div class="testi-slide">
+            <div class="testi-card">
+              <div class="stars">★★★★★</div>
+              <p class="quote">"Our organic traffic tripled in five months and, more importantly, actual bookings went up with it. Aditya explains everything in plain numbers — no vague marketing jargon."</p>
+              <div class="testi-person">
+                <div class="testi-avatar">MJ</div>
+                <div>
+                  <div class="testi-name">Meera Joshi</div>
+                  <div class="testi-role">Founder, Bloom &amp; Co. Interiors</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testi-slide">
+            <div class="testi-card">
+              <div class="stars">★★★★★</div>
+              <p class="quote">"We cut our cost-per-lead by 41% in the first quarter of running Google Ads with Aditya. Reporting is honest and shows up every single month without me having to ask."</p>
+              <div class="testi-person">
+                <div class="testi-avatar">KS</div>
+                <div>
+                  <div class="testi-name">Karan Shah</div>
+                  <div class="testi-role">CEO, UrbanNest Realty</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testi-slide">
+            <div class="testi-card">
+              <div class="stars">★★★★★</div>
+              <p class="quote">"The email flows alone paid for the entire retainer. Abandoned cart recovery went from almost nothing to a real, predictable revenue line for us."</p>
+              <div class="testi-person">
+                <div class="testi-avatar">SK</div>
+                <div>
+                  <div class="testi-name">Simran Kaur</div>
+                  <div class="testi-role">Marketing Head, FitFuel Nutrition</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="testi-nav">
+        <button class="testi-arrow" id="testiPrev">❮</button>
+        <div class="testi-dots" id="testiDots"></div>
+        <button class="testi-arrow" id="testiNext">❯</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section" id="contact" style="background:var(--surface-2);">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-tag">Get In Touch</span>
+      <h2 class="section-title">Let's grow something worth measuring</h2>
+    </div>
+    <div class="contact-grid">
+      <div class="reveal">
+        <p style="color:var(--muted);margin-bottom:26px;font-size:15.5px;">Have a product or business that needs more qualified traffic and better conversion rates? I'm currently taking on a small number of new clients and freelance projects.</p>
+
+        <div class="contact-info-item">
+          <div class="ic">✉️</div>
+          <div><div class="k">Email</div><div class="v">hello@adityarao.marketing</div></div>
+        </div>
+        <div class="contact-info-item">
+          <div class="ic">📞</div>
+          <div><div class="k">Phone</div><div class="v">+91 98765 43210</div></div>
+        </div>
+        <div class="contact-info-item">
+          <div class="ic">📍</div>
+          <div><div class="k">Location</div><div class="v">Jaipur, Rajasthan, India</div></div>
+        </div>
+        <div class="contact-info-item">
+          <div class="ic">🕒</div>
+          <div><div class="k">Availability</div><div class="v">Mon – Sat, 9 AM – 7 PM IST</div></div>
+        </div>
+
+        <div class="social-row">
+          <a href="#" aria-label="LinkedIn">in</a>
+          <a href="#" aria-label="Instagram">ig</a>
+          <a href="#" aria-label="X / Twitter">𝕏</a>
+        </div>
+        <a href="#" class="btn btn-coral" style="margin-top:28px;">Download Portfolio (PDF)</a>
+      </div>
+
+      <div class="form-card reveal">
+        <form id="contactForm">
+          <div id="formFields">
+            <div class="form-row">
+              <div class="field">
+                <label>First Name *</label>
+                <input type="text" required placeholder="Your first name">
+              </div>
+              <div class="field">
+                <label>Last Name</label>
+                <input type="text" placeholder="Your last name">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label>Email Address *</label>
+                <input type="email" required placeholder="you@company.com">
+              </div>
+              <div class="field">
+                <label>Phone (optional)</label>
+                <input type="tel" placeholder="+91 ...">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label>Budget Range</label>
+                <select>
+                  <option value="">Select budget…</option>
+                  <option>Under ₹15,000 / mo</option>
+                  <option>₹15,000 – ₹30,000 / mo</option>
+                  <option>₹30,000 – ₹75,000 / mo</option>
+                  <option>₹75,000 – ₹1,50,000 / mo</option>
+                  <option>₹1,50,000+ / mo</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Service Needed *</label>
+                <select required>
+                  <option value="">Select a service…</option>
+                  <option>SEO &amp; Organic Growth</option>
+                  <option>Google &amp; Meta Ads</option>
+                  <option>Social Media Marketing</option>
+                  <option>Content &amp; Copywriting</option>
+                  <option>Email Marketing &amp; Automation</option>
+                  <option>Analytics, CRO &amp; Reporting</option>
+                  <option>Full-Funnel / Everything Above</option>
+                  <option>Other / Not Sure Yet</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Subject *</label>
+              <input type="text" required placeholder="What's this about?">
+            </div>
+            <div class="field">
+              <label>Message *</label>
+              <textarea required placeholder="Tell me about your business and goals…"></textarea>
+            </div>
+            <div class="checkbox-row">
+              <input type="checkbox" id="agree" required>
+              <label for="agree">I agree that my submitted data is collected and stored as described in the Privacy Policy, and that Aditya Rao can contact me at the email provided.</label>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Send Message</button>
+            <p class="form-note">Your information is safe and never shared.</p>
+          </div>
+
+          <div class="form-success" id="formSuccess">
+            <div class="tick">✓</div>
+            <h3>Message Sent 🎉</h3>
+            <p>Thanks for reaching out — this has been sent to hello@adityarao.marketing. I'll reply within 24 hours.</p>
+            <button type="button" class="btn btn-ghost" id="sendAnother">Send Another</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="logo"><span class="logo-mark">AR</span>Aditya Rao</a>
+        <p>Digital Marketing Strategist based in Jaipur, India. Helping brands turn traffic into revenue with SEO, paid ads and content that convert.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <a href="#home">Home</a>
+        <a href="#about">About Me</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <a href="#services">SEO</a>
+        <a href="#services">Google &amp; Meta Ads</a>
+        <a href="#services">Social Media</a>
+        <a href="#services">Email Marketing</a>
+        <a href="#services">Analytics &amp; CRO</a>
+      </div>
+      <div class="footer-col">
+        <h4>Toolset</h4>
+        <a href="#">Google Ads &amp; GA4</a>
+        <a href="#">Meta Business Suite</a>
+        <a href="#">SEMrush &amp; Ahrefs</a>
+        <a href="#">Mailchimp &amp; HubSpot</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Aditya Rao. Designed &amp; built with 💛 in Jaipur, India.</span>
+      <span class="v">v1.0.0 · Marketing Portfolio</span>
+    </div>
+  </div>
+</footer>
+
+<!-- CHAT WIDGET -->
+<button class="chat-fab" id="chatFab" aria-label="Open chat">💬</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <span class="dot"></span>
+    <div><b>Aditya's Assistant</b><small>Online — Ask me anything!</small></div>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div class="chat-msg bot">Hey! I can tell you about Aditya's services, pricing range, results or how to get in touch. Try a topic below 👇</div>
+  </div>
+  <div class="chat-chips">
+    <span class="chat-chip" data-msg="services">Services</span>
+    <span class="chat-chip" data-msg="pricing">Pricing</span>
+    <span class="chat-chip" data-msg="results">Results</span>
+    <span class="chat-chip" data-msg="contact">Contact</span>
+  </div>
+  <div class="chat-foot">Powered by keyword AI · No data stored</div>
+</div>
+
+<script>
+// ---------- Theme toggle ----------
+const root = document.documentElement;
+const themeToggle = document.getElementById('themeToggle');
+themeToggle.addEventListener('click', () => {
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  themeToggle.textContent = isDark ? '☀' : '🌙';
+});
+
+// ---------- Header scroll state ----------
+const header = document.getElementById('header');
+window.addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', window.scrollY > 10);
+});
+
+// ---------- Mobile menu ----------
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+// ---------- Ticker content ----------
+const tools = ['Google Ads','Meta Ads Manager','SEMrush','Ahrefs','Google Analytics 4','Search Console','Mailchimp','HubSpot','Canva','Zapier','Hotjar','Looker Studio'];
+const tickerTrack = document.getElementById('tickerTrack');
+tickerTrack.innerHTML = [...tools, ...tools].map(t => `<span>${t}</span>`).join('');
+
+// ---------- Reveal on scroll ----------
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: 0.15 });
+revealEls.forEach(el => io.observe(el));
+
+// ---------- Stat counters ----------
+const statEls = document.querySelectorAll('[data-count]');
+const countIO = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const el = entry.target;
+    const target = parseFloat(el.getAttribute('data-count'));
+    const decimals = parseInt(el.getAttribute('data-decimal') || '0');
+    const dur = 1400;
+    const start = performance.now();
+    function tick(now){
+      const p = Math.min((now - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = target * eased;
+      el.textContent = decimals ? val.toFixed(decimals) : Math.round(val);
+      if (p < 1) requestAnimationFrame(tick); else el.textContent = decimals ? target.toFixed(decimals) : target;
+    }
+    requestAnimationFrame(tick);
+    countIO.unobserve(el);
+  });
+}, { threshold: 0.5 });
+statEls.forEach(el => countIO.observe(el));
+
+// ---------- Testimonial slider ----------
+const slidesWrap = document.getElementById('testiSlides');
+const slides = slidesWrap.children;
+const dotsWrap = document.getElementById('testiDots');
+let testiIndex = 0;
+for (let i = 0; i < slides.length; i++){
+  const d = document.createElement('div');
+  d.className = 'testi-dot' + (i === 0 ? ' active' : '');
+  d.addEventListener('click', () => goToTesti(i));
+  dotsWrap.appendChild(d);
+}
+function goToTesti(i){
+  testiIndex = (i + slides.length) % slides.length;
+  slidesWrap.style.transform = `translateX(-${testiIndex * 100}%)`;
+  [...dotsWrap.children].forEach((d, idx) => d.classList.toggle('active', idx === testiIndex));
+}
+document.getElementById('testiPrev').addEventListener('click', () => goToTesti(testiIndex - 1));
+document.getElementById('testiNext').addEventListener('click', () => goToTesti(testiIndex + 1));
+let testiAuto = setInterval(() => goToTesti(testiIndex + 1), 6000);
+[document.getElementById('testiPrev'), document.getElementById('testiNext')].forEach(b =>
+  b.addEventListener('click', () => { clearInterval(testiAuto); testiAuto = setInterval(() => goToTesti(testiIndex + 1), 6000); })
+);
+
+// ---------- Contact form (client-side demo submit) ----------
+const contactForm = document.getElementById('contactForm');
+const formFields = document.getElementById('formFields');
+const formSuccess = document.getElementById('formSuccess');
+contactForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  formFields.style.display = 'none';
+  formSuccess.style.display = 'block';
+});
+document.getElementById('sendAnother').addEventListener('click', () => {
+  contactForm.reset();
+  formSuccess.style.display = 'none';
+  formFields.style.display = 'block';
+});
+
+// ---------- Chat widget ----------
+const chatFab = document.getElementById('chatFab');
+const chatPanel = document.getElementById('chatPanel');
+const chatBody = document.getElementById('chatBody');
+chatFab.addEventListener('click', () => chatPanel.classList.toggle('open'));
+
+const chatReplies = {
+  services: "Aditya offers SEO, Google &amp; Meta Ads, Social Media Marketing, Content &amp; Copywriting, Email Marketing, and Analytics/CRO — either standalone or as a full-funnel package.",
+  pricing: "Engagements typically range from ₹15,000/mo for a single channel to ₹1,50,000+/mo for full-funnel management, scoped to your goals and ad spend.",
+  results: "Recent work includes a 214% lift in conversions, 41% lower cost-per-lead, and a 4.8x average ROAS across active client accounts.",
+  contact: "You can reach Aditya at hello@adityarao.marketing or fill out the contact form below — replies usually come within 24 hours."
+};
+
+function addChatMsg(text, who){
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + who;
+  div.innerHTML = text;
+  chatBody.appendChild(div);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+document.querySelectorAll('.chat-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const key = chip.getAttribute('data-msg');
+    addChatMsg(chip.textContent, 'user');
+    setTimeout(() => addChatMsg(chatReplies[key] || "Thanks — feel free to use the contact form for anything specific!", 'bot'), 380);
+  });
+});
+</script>
+</body>
+</html>
