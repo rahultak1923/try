@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InvoiceFlow Pro — Smart Invoicing & WhatsApp Payment CRM</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome for crisp UI icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f1f5fb',
+              100: '#e2eaf6',
+              200: '#c5d5ec',
+              500: '#1e3a8a',
+              600: '#0f2952',
+              700: '#0a1b38',
+              900: '#071329',
+            }
+          },
+          boxShadow: {
+            'card': '0 4px 20px -2px rgba(15, 41, 82, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04)',
+            'card-hover': '0 10px 28px -4px rgba(15, 41, 82, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar & subtle utility transitions */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, #f1f5fb 0%, rgba(241, 245, 251, 0.4) 100%);
+      color: #0f2952;
+      border-right: 3px solid #0f2952;
+      font-weight: 600;
+    }
+
+    .wa-bubble-tail {
+      position: relative;
+    }
+    .wa-bubble-tail::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -8px;
+      width: 0;
+      height: 0;
+      border-top: 10px solid #ffffff;
+      border-left: 10px solid transparent;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #a4-invoice-preview, #a4-invoice-preview * { visibility: visible; }
+      #a4-invoice-preview {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+  <div class="min-h-screen flex">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-68 bg-white border-r border-slate-200 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0" style="width: 268px;">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-18 px-6 py-5 flex items-center justify-between border-b border-slate-200/80">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-500 text-white flex items-center justify-center shadow-md shadow-brand-600/20">
+              <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+            </div>
+            <div>
+              <h1 class="font-display font-bold text-slate-900 text-lg leading-tight tracking-tight">InvoiceFlow<span class="text-brand-600">.pro</span></h1>
+              <p class="text-[11px] font-medium text-slate-400 tracking-wide uppercase">Agency Billing CMS</p>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-slate-600 p-1">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <div class="px-3 py-5">
+          <p class="px-3 mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Main Menu</p>
+          <nav class="space-y-1">
+            <button onclick="switchView('dashboard')" data-nav="dashboard" class="nav-item active w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+              <span class="flex items-center gap-3">
+                <i class="fa-solid fa-chart-pie w-4 text-center"></i>
+                <span>Dashboard Overview</span>
+              </span>
+            </button>
+
+            <button onclick="switchView('generate')" data-nav="generate" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+              <span class="flex items-center gap-3">
+                <i class="fa-solid fa-plus-circle w-4 text-center"></i>
+                <span>Generate Invoice</span>
+              </span>
+              <span class="text-[10px] font-bold bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full">GST</span>
+            </button>
+
+            <button onclick="switchView('pending')" data-nav="pending" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+              <span class="flex items-center gap-3">
+                <i class="fa-solid fa-clock-rotate-left w-4 text-center"></i>
+                <span>Pending Payments</span>
+              </span>
+              <span id="nav-pending-badge" class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">5</span>
+            </button>
+
+            <button onclick="switchView('clients')" data-nav="clients" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+              <span class="flex items-center gap-3">
+                <i class="fa-solid fa-users w-4 text-center"></i>
+                <span>All Clients</span>
+              </span>
+              <span id="nav-clients-badge" class="text-[11px] font-semibold text-slate-400">6</span>
+            </button>
+
+            <button onclick="switchView('whatsapp')" data-nav="whatsapp" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+              <span class="flex items-center gap-3">
+                <i class="fa-brands fa-whatsapp w-4 text-center text-emerald-600 text-base"></i>
+                <span>WhatsApp Logs & Auto</span>
+              </span>
+              <span id="cron-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Scheduler Active"></span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Bottom Status Card (Business-Friendly Labels) -->
+      <div class="p-4 m-3 rounded-2xl bg-gradient-to-br from-brand-50 to-slate-100/80 border border-brand-200/80">
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="w-7 h-7 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs">
+            <i class="fa-solid fa-cloud-arrow-up text-xs"></i>
+          </span>
+          <div>
+            <p class="text-xs font-bold text-slate-900">Cloud Sync Active</p>
+            <p class="text-[11px] text-slate-500">WhatsApp Business Alerts</p>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-600 leading-relaxed mb-3">
+          Daily Auto-Scheduler sends polite payment reminders before due dates.
+        </p>
+        <button onclick="switchView('whatsapp')" class="w-full py-1.5 px-3 bg-white hover:bg-brand-600 hover:text-white text-brand-600 border border-brand-200 rounded-xl text-xs font-semibold transition-colors shadow-2xs">
+          Manage Reminders
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h2 id="page-title" class="font-display font-bold text-slate-900 text-lg sm:text-xl">Dashboard Overview</h2>
+            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Welcome back, NexGen Digital Solutions • FY 2026-27</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- Scheduler Status Pill -->
+          <div onclick="switchView('whatsapp')" class="cursor-pointer hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium hover:bg-emerald-100 transition">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="header-cron-label">Daily Auto-Scheduler: ON (9:00 AM)</span>
+          </div>
+
+          <!-- Quick New Invoice CTA -->
+          <button onclick="switchView('generate')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-brand-600/20 transition-all active:scale-[0.98]">
+            <i class="fa-solid fa-plus"></i>
+            <span>New Invoice</span>
+          </button>
+
+          <!-- Agency Profile -->
+          <div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+            <div class="w-9 h-9 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center">
+              ND
+            </div>
+            <div class="hidden xl:block text-left">
+              <p class="text-xs font-semibold text-slate-800 leading-none">NexGen Agency</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Admin Owner</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dynamic View Container -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+
+        <!-- ============================================================
+             VIEW 1: DASHBOARD OVERVIEW (CLEAN HOME SCREEN WITHOUT CHART)
+             ============================================================ -->
+        <section id="view-dashboard" class="space-y-6">
+          <!-- 4 KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+            <!-- Card 1 -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:shadow-card-hover transition-all">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Revenue (Collected)</p>
+                  <h3 id="kpi-total-revenue" class="font-display font-extrabold text-2xl text-slate-900 mt-1.5">₹14,85,400</h3>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-lg">
+                  <i class="fa-solid fa-indian-rupee-sign"></i>
+                </div>
+              </div>
+              <div class="mt-4 flex items-center gap-2 text-xs">
+                <span class="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                  <i class="fa-solid fa-arrow-trend-up text-[10px]"></i> +18.4%
+                </span>
+                <span class="text-slate-400">vs last month</span>
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:shadow-card-hover transition-all">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pending Payments</p>
+                  <h3 id="kpi-pending-amount" class="font-display font-extrabold text-2xl text-slate-900 mt-1.5">₹3,24,500</h3>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                  <i class="fa-solid fa-hourglass-half"></i>
+                </div>
+              </div>
+              <div class="mt-4 flex items-center justify-between text-xs">
+                <span id="kpi-pending-count-text" class="text-slate-500 font-medium">Across 5 unpaid invoices</span>
+                <button onclick="switchView('pending')" class="text-brand-600 font-semibold hover:underline">Collect →</button>
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:shadow-card-hover transition-all">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Overdue Invoices</p>
+                  <h3 id="kpi-overdue-count" class="font-display font-extrabold text-2xl text-rose-600 mt-1.5">2 Invoices</h3>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+                  <i class="fa-solid fa-circle-exclamation"></i>
+                </div>
+              </div>
+              <div class="mt-4 flex items-center gap-2 text-xs">
+                <span class="inline-flex items-center gap-1 font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
+                  Action Needed
+                </span>
+                <span class="text-slate-400">Immediate WhatsApp follow-up</span>
+              </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:shadow-card-hover transition-all">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">WhatsApp Reminders Sent</p>
+                  <h3 id="kpi-wa-sent" class="font-display font-extrabold text-2xl text-slate-900 mt-1.5">48</h3>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                  <i class="fa-brands fa-whatsapp"></i>
+                </div>
+              </div>
+              <div class="mt-4 flex items-center gap-2 text-xs">
+                <span class="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                  <i class="fa-solid fa-check-double text-[10px]"></i> 94% Read Rate
+                </span>
+                <span class="text-slate-400">This month</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Due Soon & Overdue Action Queue Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-display font-bold text-slate-900 text-base">Due Soon & Overdue Action Queue</h3>
+                <p class="text-xs text-slate-500">Send instant 1-click WhatsApp reminders directly from dashboard</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="runBulkDemoReminders()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-2xs transition">
+                  <i class="fa-brands fa-whatsapp text-emerald-300 text-sm"></i>
+                  <span>Send All Scheduled Reminders</span>
+                </button>
+                <button onclick="switchView('pending')" class="text-xs font-semibold text-brand-600 hover:bg-brand-50 border border-brand-200 px-3.5 py-2 rounded-xl transition">
+                  View All Pending Payments →
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
+                    <th class="py-3.5 px-5">Invoice #</th>
+                    <th class="py-3.5 px-5">Client & WhatsApp</th>
+                    <th class="py-3.5 px-5">Due Date</th>
+                    <th class="py-3.5 px-5">Amount (Incl. GST)</th>
+                    <th class="py-3.5 px-5">Status</th>
+                    <th class="py-3.5 px-5 text-right">1-Click Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-action-tbody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Recent Invoice Activity Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-display font-bold text-slate-900 text-base">Recent Invoice Activity</h3>
+                <p class="text-xs text-slate-500">Latest billing updates, WhatsApp alerts, and settled payments</p>
+              </div>
+              <button onclick="switchView('whatsapp')" class="text-xs font-semibold text-slate-600 hover:text-brand-600 transition">
+                View Full Delivery Log →
+              </button>
+            </div>
+            <div id="recent-activity-list" class="divide-y divide-slate-100">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 2: GENERATE INVOICE (LIVE BUILDER + A4 PREVIEW)
+             ============================================================ -->
+        <section id="view-generate" class="hidden space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <!-- Left Form Panel (7 cols) -->
+            <div class="xl:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-card space-y-6">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div>
+                  <h3 class="font-display font-bold text-slate-900 text-lg">Create GST Tax Invoice</h3>
+                  <p class="text-xs text-slate-500">Auto-calculates CGST/SGST and links client WhatsApp for reminders</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-bold border border-brand-200/70">Live Preview</span>
+              </div>
+
+              <!-- Client & Invoice Meta -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Select Client *</label>
+                  <div class="flex gap-2">
+                    <select id="inv-client-select" onchange="onInvoiceFormChange()" class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]">
+                      <!-- Options populated by JS -->
+                    </select>
+                    <button type="button" onclick="openClientModal()" class="px-3.5 py-2.5 rounded-xl border border-brand-200 bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white text-xs font-semibold whitespace-nowrap transition">
+                      + New Client
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Invoice Number</label>
+                  <input id="inv-number" type="text" value="INV-2026-109" oninput="onInvoiceFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">GST Rate (%)</label>
+                  <select id="inv-gst-rate" onchange="onInvoiceFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]">
+                    <option value="18" selected>18% GST (9% CGST + 9% SGST)</option>
+                    <option value="12">12% GST (6% CGST + 6% SGST)</option>
+                    <option value="5">5% GST (2.5% CGST + 2.5% SGST)</option>
+                    <option value="0">0% Exempt / Export</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Invoice Date</label>
+                  <input id="inv-date" type="date" onchange="onInvoiceFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Payment Due Date *</label>
+                  <input id="inv-due-date" type="date" onchange="onInvoiceFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]" />
+                </div>
+              </div>
+
+              <!-- Dynamic Line Items -->
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Service / Line Items</label>
+                  <button type="button" onclick="addLineItem()" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                    <i class="fa-solid fa-plus"></i> Add Service Row
+                  </button>
+                </div>
+
+                <div class="space-y-2.5" id="line-items-container">
+                  <!-- Dynamic rows injected by JS -->
+                </div>
+              </div>
+
+              <!-- WhatsApp Auto-Reminder Option + Notes -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200/80">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Payment Terms / Notes</label>
+                  <textarea id="inv-notes" rows="2" oninput="onInvoiceFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">Bank Transfer / UPI to NexGen Digital Solutions. Please quote Invoice # in remarks.</textarea>
+                </div>
+                <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-3.5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                      <i class="fa-brands fa-whatsapp text-emerald-600 text-base"></i> Auto WhatsApp Reminder
+                    </span>
+                    <input id="inv-auto-wa" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded cursor-pointer" />
+                  </div>
+                  <p class="text-[11px] text-emerald-700 mt-1.5">
+                    Automatically schedule reminder 3 days before due date & on due date.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                  <i class="fa-solid fa-file-pdf text-rose-500"></i>
+                  <span>Print / Download PDF</span>
+                </button>
+                <button type="button" onclick="saveNewInvoice(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                  <i class="fa-brands fa-whatsapp"></i>
+                  <span>Save & Send on WhatsApp</span>
+                </button>
+                <button type="button" onclick="saveNewInvoice(false)" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-brand-600/20 transition flex items-center gap-2">
+                  <i class="fa-solid fa-check"></i>
+                  <span>Save Invoice</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Live A4 Invoice Preview (5 cols — Crisp White Paper Sheet) -->
+            <div class="xl:col-span-5 bg-slate-100/90 p-3 sm:p-4 rounded-2xl border border-slate-200">
+              <div class="flex items-center justify-between px-1 pb-2.5 text-[11px] text-slate-500 font-medium">
+                <span><i class="fa-solid fa-file-lines mr-1.5 text-brand-600"></i>Printable A4 Document Sheet</span>
+                <span>100% Scale</span>
+              </div>
+              <div id="a4-invoice-preview" class="bg-white rounded-xl border border-slate-200/90 shadow-lg p-6 sm:p-7 text-slate-800">
+                <!-- Invoice Header -->
+                <div class="flex justify-between items-start border-b border-slate-200 pb-5">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <div class="w-7 h-7 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs font-bold">N</div>
+                      <span class="font-display font-extrabold text-base text-slate-900">NexGen Digital Solutions</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                      402, Sapphire Corporate Park, Malviya Nagar<br>
+                      Jaipur, Rajasthan 302017 • GSTIN: 08AABCN4921K1Z5
+                    </p>
+                  </div>
+                  <div class="text-right">
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-brand-50 text-brand-600 font-display font-extrabold text-xs tracking-wider uppercase">TAX INVOICE</span>
+                    <p id="prev-inv-no" class="font-bold text-sm text-slate-900 mt-2">INV-2026-109</p>
+                    <p class="text-[11px] text-slate-500">Date: <span id="prev-inv-date">2026-11-27</span></p>
+                    <p class="text-[11px] font-semibold text-rose-600">Due: <span id="prev-due-date">2026-12-05</span></p>
+                  </div>
+                </div>
+
+                <!-- Billed To -->
+                <div class="py-4 border-b border-slate-200/80 flex justify-between items-start gap-4">
+                  <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Billed To</p>
+                    <p id="prev-client-company" class="font-bold text-sm text-slate-900 mt-0.5">Rajesh Sharma — Supreme Advertising</p>
+                    <p id="prev-client-gst" class="text-[11px] text-slate-500">GSTIN: 08AABCS8812L1Z2</p>
+                    <p id="prev-client-phone" class="text-[11px] text-emerald-700 font-medium mt-0.5">
+                      <i class="fa-brands fa-whatsapp"></i> +91 98290 44510
+                    </p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Place of Supply</p>
+                    <p class="text-xs font-medium text-slate-700 mt-0.5">India (INR ₹)</p>
+                  </div>
+                </div>
+
+                <!-- Preview Items Table -->
+                <div class="py-4">
+                  <table class="w-full text-left text-xs">
+                    <thead>
+                      <tr class="border-b border-slate-200 text-[10px] font-bold uppercase text-slate-400">
+                        <th class="pb-2">Description</th>
+                        <th class="pb-2 text-center">Qty</th>
+                        <th class="pb-2 text-right">Rate</th>
+                        <th class="pb-2 text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody id="prev-items-tbody" class="divide-y divide-slate-100">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Totals Breakdown -->
+                <div class="border-t border-slate-200 pt-3.5 space-y-1.5 text-xs">
+                  <div class="flex justify-between text-slate-500">
+                    <span>Subtotal</span>
+                    <span id="prev-subtotal" class="font-medium text-slate-800">₹0</span>
+                  </div>
+                  <div class="flex justify-between text-slate-500">
+                    <span id="prev-cgst-label">CGST (9%)</span>
+                    <span id="prev-cgst" class="font-medium text-slate-800">₹0</span>
+                  </div>
+                  <div class="flex justify-between text-slate-500">
+                    <span id="prev-sgst-label">SGST (9%)</span>
+                    <span id="prev-sgst" class="font-medium text-slate-800">₹0</span>
+                  </div>
+                  <div class="flex justify-between items-center pt-2.5 border-t border-slate-200 text-sm font-extrabold text-brand-600">
+                    <span>Grand Total</span>
+                    <span id="prev-grand-total" class="text-base">₹0</span>
+                  </div>
+                </div>
+
+                <!-- Footer Notes & UPI QR Mock -->
+                <div class="mt-5 pt-4 border-t border-dashed border-slate-200 flex items-center justify-between gap-3">
+                  <p id="prev-notes" class="text-[10px] text-slate-500 leading-relaxed flex-1">
+                    Bank Transfer / UPI to NexGen Digital Solutions.
+                  </p>
+                  <div class="shrink-0 text-center bg-slate-50 border border-slate-200 rounded-lg p-2">
+                    <i class="fa-solid fa-qrcode text-2xl text-slate-700"></i>
+                    <p class="text-[9px] font-bold text-slate-500 mt-0.5">Scan UPI</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 3: PENDING & OVERDUE PAYMENTS
+             ============================================================ -->
+        <section id="view-pending" class="hidden space-y-6">
+          <!-- Filter Bar & Summary -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-card flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="setPendingFilter('all')" data-pfilter="all" class="pfilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white transition">
+                All Invoices
+              </button>
+              <button onclick="setPendingFilter('overdue')" data-pfilter="overdue" class="pfilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                Overdue
+              </button>
+              <button onclick="setPendingFilter('due_today')" data-pfilter="due_today" class="pfilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                Due Today
+              </button>
+              <button onclick="setPendingFilter('upcoming')" data-pfilter="upcoming" class="pfilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                Upcoming
+              </button>
+              <button onclick="setPendingFilter('paid')" data-pfilter="paid" class="pfilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                Paid
+              </button>
+            </div>
+
+            <div class="flex items-center gap-3 text-xs">
+              <span class="text-slate-500">Total Unpaid Balance:</span>
+              <span id="pending-view-total" class="font-display font-extrabold text-base text-brand-600">₹3,24,500</span>
+            </div>
+          </div>
+
+          <!-- Payments Management Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
+                    <th class="py-3.5 px-5">Invoice ID</th>
+                    <th class="py-3.5 px-5">Client & Phone</th>
+                    <th class="py-3.5 px-5">Amount (₹)</th>
+                    <th class="py-3.5 px-5">Due Date</th>
+                    <th class="py-3.5 px-5">Timeline Status</th>
+                    <th class="py-3.5 px-5 text-center">Auto-Alert</th>
+                    <th class="py-3.5 px-5 text-right">Quick Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="pending-table-tbody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 4: ALL CLIENTS DIRECTORY
+             ============================================================ -->
+        <section id="view-clients" class="hidden space-y-6">
+          <!-- Top Search & Add Client Bar -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-card flex flex-wrap items-center justify-between gap-4">
+            <div class="relative flex-1 min-w-[240px] max-w-md">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input id="client-search-input" type="text" oninput="renderClientsView()" placeholder="Search client name, company, GSTIN, or phone..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+            </div>
+
+            <button onclick="openClientModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Add New Client</span>
+            </button>
+          </div>
+
+          <!-- Clients Card Grid -->
+          <div id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 5: WHATSAPP REMINDER LOGS & AUTOMATION SETTINGS
+             ============================================================ -->
+        <section id="view-whatsapp" class="hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Scheduler & Rule Configuration (6 cols) -->
+            <div class="lg:col-span-6 bg-white rounded-2xl p-6 border border-slate-200/90 shadow-card space-y-5">
+              <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                <div>
+                  <h3 class="font-display font-bold text-slate-900 text-base">Daily Auto-Scheduler Settings</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Automatically dispatches WhatsApp Business Alerts every morning at 9:00 AM</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input id="cron-master-toggle" type="checkbox" checked onchange="toggleCronMaster()" class="sr-only peer">
+                  <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                </label>
+              </div>
+
+              <!-- Schedule Rules -->
+              <div class="space-y-3">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Trigger Schedule Rules</label>
+
+                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-brand-200 cursor-pointer transition">
+                  <div class="flex items-center gap-3">
+                    <input type="checkbox" checked class="w-4 h-4 accent-brand-600 rounded" />
+                    <div>
+                      <p class="text-xs font-bold text-slate-800">3 Days Before Due Date</p>
+                      <p class="text-[11px] text-slate-500">Polite advance reminder with invoice summary</p>
+                    </div>
+                  </div>
+                  <span class="text-[11px] font-semibold text-brand-600 bg-brand-50 border border-brand-200/70 px-2.5 py-0.5 rounded-full">Recommended</span>
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-brand-200 cursor-pointer transition">
+                  <div class="flex items-center gap-3">
+                    <input type="checkbox" checked class="w-4 h-4 accent-brand-600 rounded" />
+                    <div>
+                      <p class="text-xs font-bold text-slate-800">On Payment Due Date (9:00 AM IST)</p>
+                      <p class="text-[11px] text-slate-500">Same-day payment link & UPI details</p>
+                    </div>
+                  </div>
+                  <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">Active</span>
+                </label>
+
+                <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-brand-200 cursor-pointer transition">
+                  <div class="flex items-center gap-3">
+                    <input type="checkbox" checked class="w-4 h-4 accent-brand-600 rounded" />
+                    <div>
+                      <p class="text-xs font-bold text-slate-800">Every 2 Days After Overdue</p>
+                      <p class="text-[11px] text-slate-500">Follow-up until invoice is marked Paid</p>
+                    </div>
+                  </div>
+                  <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">Auto-Stop on Paid</span>
+                </label>
+              </div>
+
+              <!-- Editable WhatsApp Template -->
+              <div class="pt-2">
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs font-bold text-slate-700">Approved WhatsApp Template Body</label>
+                  <span class="text-[11px] text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check"></i> Verified Business Template</span>
+                </div>
+                <textarea id="wa-template-input" rows="4" oninput="updateLiveWaPreview()" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">Hello {{client_name}}, this is a gentle reminder from NexGen Digital Solutions regarding Invoice *{{invoice_no}}* for *{{amount}}*, which is due on *{{due_date}}*. Please ignore if already paid. Thank you!</textarea>
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  <span class="text-[10px] font-mono bg-brand-50 text-brand-600 border border-brand-200 px-2 py-0.5 rounded">{{client_name}}</span>
+                  <span class="text-[10px] font-mono bg-brand-50 text-brand-600 border border-brand-200 px-2 py-0.5 rounded">{{invoice_no}}</span>
+                  <span class="text-[10px] font-mono bg-brand-50 text-brand-600 border border-brand-200 px-2 py-0.5 rounded">{{amount}}</span>
+                  <span class="text-[10px] font-mono bg-brand-50 text-brand-600 border border-brand-200 px-2 py-0.5 rounded">{{due_date}}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live WhatsApp Mobile Preview (6 cols) -->
+            <div class="lg:col-span-6 bg-white rounded-2xl p-6 border border-slate-200/90 shadow-card flex flex-col justify-between">
+              <div>
+                <h3 class="font-display font-bold text-slate-900 text-base">Live Client WhatsApp Preview</h3>
+                <p class="text-xs text-slate-500 mb-4">How the automated message appears on your client's phone</p>
+
+                <!-- WhatsApp Phone Mock Container -->
+                <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-md max-w-md mx-auto">
+                  <!-- WA Header -->
+                  <div class="bg-[#075e54] text-white px-4 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center font-bold text-xs">ND</div>
+                      <div>
+                        <p class="text-xs font-bold flex items-center gap-1">
+                          NexGen Digital Solutions
+                          <i class="fa-solid fa-circle-check text-sky-300 text-[11px]" title="Verified Business"></i>
+                        </p>
+                        <p class="text-[10px] text-emerald-200">Official Business Account</p>
+                      </div>
+                    </div>
+                    <i class="fa-solid fa-ellipsis-vertical text-white/80 text-xs"></i>
+                  </div>
+
+                  <!-- Classic Light WA Chat Wallpaper -->
+                  <div class="bg-[#efeae2] p-4 min-h-[230px] flex flex-col justify-end">
+                    <div class="bg-white border border-slate-200/80 rounded-xl rounded-tl-none p-3.5 shadow-xs wa-bubble-tail max-w-[92%]">
+                      <!-- PDF Attachment Mock -->
+                      <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 mb-2.5 flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded bg-rose-100 text-rose-600 flex items-center justify-center text-sm shrink-0">
+                          <i class="fa-solid fa-file-pdf"></i>
+                        </div>
+                        <div class="min-w-0">
+                          <p class="text-[11px] font-bold text-slate-800 truncate">INV-2026-104_SupremeAdvertising.pdf</p>
+                          <p class="text-[10px] text-slate-400">1 Page • 142 KB • PDF</p>
+                        </div>
+                      </div>
+
+                      <p id="wa-live-preview-text" class="text-xs text-slate-800 leading-relaxed whitespace-pre-line">
+                        Hello Rajesh Sharma, this is a gentle reminder from NexGen Digital Solutions regarding Invoice *INV-2026-104* for *₹88,500*, which is due on *2026-11-27*. Please ignore if already paid. Thank you!
+                      </p>
+                      <div class="flex items-center justify-end gap-1 mt-1.5 text-[10px] text-slate-400">
+                        <span>09:00 AM</span>
+                        <i class="fa-solid fa-check-double text-sky-500"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 flex justify-end">
+                <button onclick="showToast('Automation schedule & WhatsApp template saved to Cloud Sync!', 'success')" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                  Save Automation Settings
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Delivery Logs Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-display font-bold text-slate-900 text-base">WhatsApp Business Alert Delivery Logs</h3>
+                <p class="text-xs text-slate-500">Live message delivery and read receipt status for all client reminders</p>
+              </div>
+              <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                WhatsApp Business Connected • Active
+              </span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
+                    <th class="py-3.5 px-5">Timestamp</th>
+                    <th class="py-3.5 px-5">Client & Phone</th>
+                    <th class="py-3.5 px-5">Invoice #</th>
+                    <th class="py-3.5 px-5">Trigger Type</th>
+                    <th class="py-3.5 px-5">Delivery Status</th>
+                  </tr>
+                </thead>
+                <tbody id="wa-logs-tbody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: WHATSAPP 1-CLICK REMINDER PREVIEW ==================== -->
+  <div id="wa-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#075e54] text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-brands fa-whatsapp text-xl"></i>
+          <div>
+            <h4 class="font-display font-bold text-sm">Send WhatsApp Payment Reminder</h4>
+            <p id="wa-modal-recipient" class="text-[11px] text-emerald-200">To: +91 98290 44510</p>
+          </div>
+        </div>
+        <button onclick="closeWaModal()" class="text-white/80 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="bg-[#efeae2] rounded-xl p-4 border border-slate-200">
+          <div class="bg-white border border-slate-200/80 rounded-xl p-3.5 text-xs text-slate-800 leading-relaxed whitespace-pre-line shadow-2xs" id="wa-modal-message">
+            <!-- Dynamic message -->
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-slate-600 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+          <span>Attached Document:</span>
+          <span id="wa-modal-pdf" class="font-semibold text-slate-800"><i class="fa-solid fa-file-pdf text-rose-500 mr-1"></i> Invoice.pdf</span>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-1">
+          <button onclick="closeWaModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Cancel
+          </button>
+          <button id="wa-modal-send-btn" onclick="confirmSendWaReminder()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Send WhatsApp Alert Now</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD NEW CLIENT ==================== -->
+  <div id="client-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h4 class="font-display font-bold text-slate-900 text-base">Add New Agency Client</h4>
+        <button onclick="closeClientModal()" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleAddClient(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Person Name *</label>
+          <input id="new-client-name" type="text" required placeholder="e.g., Siddharth Jain" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Company / Business Name *</label>
+          <input id="new-client-company" type="text" required placeholder="e.g., Pinkcity Jewels Pvt Ltd" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Number *</label>
+            <input id="new-client-phone" type="text" required placeholder="+91 98290 43210" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">GSTIN (Optional)</label>
+            <input id="new-client-gst" type="text" placeholder="08AABCR1234F1Z9" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 uppercase placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeClientModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm">Save Client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT STATE & INTERACTIVITY ==================== -->
+  <script>
+    // ---------- 1. MOCK DATABASE (Realistic Indian Agency Clients) ----------
+    const TODAY_STR = "2026-11-27";
+
+    let clients = [
+      { id: 1, name: "Rajesh Sharma", company: "Supreme Advertising", phone: "+91 98290 44510", gstin: "08AABCS8812L1Z2", totalBilled: 425000, pending: 88500 },
+      { id: 2, name: "Meenakshi Agarwal", company: "Gud Mishri", phone: "+91 98291 77321", gstin: "08AABCG4519P1Z8", totalBilled: 310000, pending: 64900 },
+      { id: 3, name: "Vikramaditya Singh", company: "Ekatra", phone: "+91 97654 12890", gstin: "08AABCE9021D1Z4", totalBilled: 540000, pending: 106200 },
+      { id: 4, name: "Mahesh Sahu", company: "Sahu Chai Wala", phone: "+91 94140 55109", gstin: "08AABCS3190M1Z1", totalBilled: 215000, pending: 35400 },
+      { id: 5, name: "Nandini Khandelwal", company: "Dresszilla", phone: "+91 98281 66402", gstin: "08AABCD7741R1Z6", totalBilled: 180000, pending: 29500 },
+      { id: 6, name: "Ananya Verma", company: "Verma Studio Jaipur", phone: "+91 99876 30112", gstin: "08AABCV6102H1Z9", totalBilled: 295000, pending: 0 }
+    ];
+
+    let invoices = [
+      { id: "INV-2026-104", clientId: 1, amount: 88500, dueDate: "2026-11-22", status: "overdue", daysText: "5 days overdue", autoCron: true, reminderCount: 2 },
+      { id: "INV-2026-105", clientId: 3, amount: 106200, dueDate: "2026-11-24", status: "overdue", daysText: "3 days overdue", autoCron: true, reminderCount: 1 },
+      { id: "INV-2026-106", clientId: 2, amount: 64900, dueDate: "2026-11-27", status: "due_today", daysText: "Due Today", autoCron: true, reminderCount: 1 },
+      { id: "INV-2026-107", clientId: 4, amount: 35400, dueDate: "2026-11-30", status: "upcoming", daysText: "In 3 days", autoCron: true, reminderCount: 0 },
+      { id: "INV-2026-108", clientId: 5, amount: 29500, dueDate: "2026-12-04", status: "upcoming", daysText: "In 7 days", autoCron: false, reminderCount: 0 },
+      { id: "INV-2026-101", clientId: 6, amount: 118000, dueDate: "2026-11-10", status: "paid", daysText: "Paid on Nov 09", autoCron: false, reminderCount: 1 }
+    ];
+
+    let waLogs = [
+      { time: "Today, 09:00 AM", clientName: "Meenakshi Agarwal", phone: "+91 98291 77321", invoiceId: "INV-2026-106", trigger: "Auto-Scheduler (Due Today)", status: "Read" },
+      { time: "Yesterday, 09:00 AM", clientName: "Vikramaditya Singh", phone: "+91 97654 12890", invoiceId: "INV-2026-105", trigger: "Auto-Scheduler (Overdue +2d)", status: "Read" },
+      { time: "25 Nov, 04:15 PM", clientName: "Rajesh Sharma", phone: "+91 98290 44510", invoiceId: "INV-2026-104", trigger: "1-Click Manual Alert", status: "Delivered" },
+      { time: "24 Nov, 09:00 AM", clientName: "Meenakshi Agarwal", phone: "+91 98291 77321", invoiceId: "INV-2026-106", trigger: "Auto-Scheduler (3 Days Before)", status: "Read" }
+    ];
+
+    let invoiceLineItems = [
+      { desc: "Brand Campaign & Creative Design Retainer", qty: 1, rate: 55000 },
+      { desc: "Digital Storefront & Catalog Setup", qty: 1, rate: 20000 }
+    ];
+
+    let activePendingFilter = "all";
+    let activeWaInvoiceId = null;
+    let baseCollectedRevenue = 1485400;
+
+    // ---------- 2. HELPER FUNCTIONS ----------
+    function formatINR(num) {
+      return "₹" + Number(num).toLocaleString("en-IN");
+    }
+
+    function getClientById(id) {
+      return clients.find(c => c.id === Number(id)) || clients[0];
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = type === "whatsapp"
+        ? "bg-emerald-600 text-white border-emerald-500"
+        : type === "info"
+        ? "bg-brand-600 text-white border-brand-500"
+        : "bg-slate-900 text-white border-slate-800";
+
+      const icon = type === "whatsapp"
+        ? '<i class="fa-brands fa-whatsapp text-lg"></i>'
+        : '<i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>';
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border ${colors} text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `${icon}<span class="flex-1">${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    // ---------- 3. NAVIGATION & VIEW SWITCHING ----------
+    const viewMeta = {
+      dashboard: { title: "Dashboard Overview", sub: "Welcome back, NexGen Digital Solutions • FY 2026-27" },
+      generate: { title: "Generate GST Invoice", sub: "Create tax-compliant invoices with live A4 preview & WhatsApp scheduling" },
+      pending: { title: "Pending & Overdue Payments", sub: "Track due dates, toggle auto-reminders, and collect payments faster" },
+      clients: { title: "All Clients Directory", sub: "Manage client GSTINs, WhatsApp numbers, and billing history" },
+      whatsapp: { title: "WhatsApp Logs & Automation", sub: "Configure Daily Auto-Scheduler rules & WhatsApp Business Alert templates" }
+    };
+
+    function switchView(viewName) {
+      ["dashboard", "generate", "pending", "clients", "whatsapp"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add("hidden");
+      });
+      document.getElementById(`view-${viewName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === viewName);
+      });
+
+      document.getElementById("page-title").textContent = viewMeta[viewName].title;
+      document.getElementById("page-subtitle").textContent = viewMeta[viewName].sub;
+
+      const sidebar = document.getElementById("sidebar");
+      if (!sidebar.classList.contains("-translate-x-full") && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+
+      if (viewName === "dashboard") renderDashboard();
+      if (viewName === "generate") renderGenerateInvoiceView();
+      if (viewName === "pending") renderPendingView();
+      if (viewName === "clients") renderClientsView();
+      if (viewName === "whatsapp") renderWhatsAppView();
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebar-backdrop");
+      sidebar.classList.toggle("-translate-x-full");
+      backdrop.classList.toggle("hidden");
+    }
+
+    // ---------- 4. RENDER DASHBOARD VIEW ----------
+    function renderDashboard() {
+      const unpaid = invoices.filter(i => i.status !== "paid");
+      const overdue = invoices.filter(i => i.status === "overdue");
+      const pendingSum = unpaid.reduce((acc, item) => acc + item.amount, 0);
+
+      document.getElementById("kpi-total-revenue").textContent = formatINR(baseCollectedRevenue);
+      document.getElementById("kpi-pending-amount").textContent = formatINR(pendingSum);
+      document.getElementById("kpi-pending-count-text").textContent = `Across ${unpaid.length} unpaid invoice${unpaid.length === 1 ? "" : "s"}`;
+      document.getElementById("kpi-overdue-count").textContent = `${overdue.length} Invoice${overdue.length === 1 ? "" : "s"}`;
+      document.getElementById("nav-pending-badge").textContent = unpaid.length;
+      document.getElementById("nav-clients-badge").textContent = clients.length;
+
+      const tbody = document.getElementById("dashboard-action-tbody");
+      tbody.innerHTML = "";
+
+      unpaid.slice(0, 5).forEach(inv => {
+        const client = getClientById(inv.clientId);
+        const badge = getStatusBadge(inv.status, inv.daysText);
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/80 transition";
+        tr.innerHTML = `
+          <td class="py-3.5 px-5 font-bold text-brand-600">${inv.id}</td>
+          <td class="py-3.5 px-5">
+            <p class="font-semibold text-slate-800">${client.company}</p>
+            <p class="text-xs text-slate-400">${client.name} • ${client.phone}</p>
+          </td>
+          <td class="py-3.5 px-5 text-xs font-medium text-slate-600">${inv.dueDate}</td>
+          <td class="py-3.5 px-5 font-bold text-slate-900">${formatINR(inv.amount)}</td>
+          <td class="py-3.5 px-5">${badge}</td>
+          <td class="py-3.5 px-5 text-right">
+            <button onclick="openWaModal('${inv.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-semibold transition">
+              <i class="fa-brands fa-whatsapp text-sm"></i>
+              <span>Send Reminder</span>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const activityList = document.getElementById("recent-activity-list");
+      if (activityList) {
+        activityList.innerHTML = "";
+        waLogs.slice(0, 4).forEach(log => {
+          const item = document.createElement("div");
+          item.className = "px-5 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/70 transition";
+          item.innerHTML = `
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base shrink-0">
+                <i class="fa-brands fa-whatsapp"></i>
+              </div>
+              <div>
+                <p class="text-xs sm:text-sm font-semibold text-slate-800">
+                  WhatsApp Alert sent to <span class="text-brand-600">${log.clientName}</span> for <span class="font-bold">${log.invoiceId}</span>
+                </p>
+                <p class="text-[11px] text-slate-400">${log.trigger} • ${log.phone}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-[11px] text-slate-400">${log.time}</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${log.status === "Read" ? "bg-sky-50 text-sky-700" : "bg-emerald-50 text-emerald-700"}">
+                <i class="fa-solid fa-check-double text-[10px]"></i> ${log.status}
+              </span>
+            </div>
+          `;
+          activityList.appendChild(item);
+        });
+      }
+    }
+
+    function getStatusBadge(status, label) {
+      if (status === "overdue") {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>${label}</span>`;
+      }
+      if (status === "due_today") {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${label}</span>`;
+      }
+      if (status === "paid") {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-check text-[10px]"></i>${label}</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-600 border border-brand-200">${label}</span>`;
+    }
+
+    // ---------- 5. GENERATE INVOICE VIEW & LIVE A4 PREVIEW ----------
+    function renderGenerateInvoiceView() {
+      const select = document.getElementById("inv-client-select");
+      const prevVal = select.value;
+      select.innerHTML = clients.map(c => `<option value="${c.id}">${c.company} (${c.name})</option>`).join("");
+      if (prevVal && clients.some(c => c.id === Number(prevVal))) {
+        select.value = prevVal;
+      }
+
+      if (!document.getElementById("inv-date").value) {
+        document.getElementById("inv-date").value = TODAY_STR;
+        document.getElementById("inv-due-date").value = "2026-12-05";
+      }
+
+      renderLineItemsInputs();
+      onInvoiceFormChange();
+    }
+
+    function renderLineItemsInputs() {
+      const container = document.getElementById("line-items-container");
+      container.innerHTML = "";
+      invoiceLineItems.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200";
+        row.innerHTML = `
+          <div class="col-span-12 sm:col-span-6">
+            <input type="text" value="${item.desc}" oninput="updateLineItem(${idx}, 'desc', this.value)" placeholder="Service description" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:border-brand-600" />
+          </div>
+          <div class="col-span-4 sm:col-span-2">
+            <input type="number" min="1" value="${item.qty}" oninput="updateLineItem(${idx}, 'qty', this.value)" placeholder="Qty" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-center font-semibold text-slate-900 focus:outline-none focus:border-brand-600" />
+          </div>
+          <div class="col-span-6 sm:col-span-3">
+            <input type="number" min="0" value="${item.rate}" oninput="updateLineItem(${idx}, 'rate', this.value)" placeholder="Rate ₹" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-right font-semibold text-slate-900 focus:outline-none focus:border-brand-600" />
+          </div>
+          <div class="col-span-2 sm:col-span-1 text-right">
+            <button type="button" onclick="removeLineItem(${idx})" class="p-2 text-slate-400 hover:text-rose-600 transition" title="Remove row">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function addLineItem() {
+      invoiceLineItems.push({ desc: "Monthly SEO & Performance Maintenance", qty: 1, rate: 15000 });
+      renderLineItemsInputs();
+      onInvoiceFormChange();
+    }
+
+    function removeLineItem(index) {
+      if (invoiceLineItems.length === 1) {
+        showToast("At least one service item is required.", "info");
+        return;
+      }
+      invoiceLineItems.splice(index, 1);
+      renderLineItemsInputs();
+      onInvoiceFormChange();
+    }
+
+    function updateLineItem(index, field, value) {
+      invoiceLineItems[index][field] = field === "desc" ? value : Number(value) || 0;
+      onInvoiceFormChange();
+    }
+
+    function onInvoiceFormChange() {
+      const client = getClientById(document.getElementById("inv-client-select").value);
+      const invNo = document.getElementById("inv-number").value || "INV-2026-109";
+      const invDate = document.getElementById("inv-date").value || TODAY_STR;
+      const dueDate = document.getElementById("inv-due-date").value || "2026-12-05";
+      const gstRate = Number(document.getElementById("inv-gst-rate").value) || 0;
+      const notes = document.getElementById("inv-notes").value;
+
+      document.getElementById("prev-inv-no").textContent = invNo;
+      document.getElementById("prev-inv-date").textContent = invDate;
+      document.getElementById("prev-due-date").textContent = dueDate;
+      document.getElementById("prev-client-company").textContent = `${client.name} — ${client.company}`;
+      document.getElementById("prev-client-gst").textContent = `GSTIN: ${client.gstin || "Unregistered"}`;
+      document.getElementById("prev-client-phone").innerHTML = `<i class="fa-brands fa-whatsapp"></i> ${client.phone}`;
+      document.getElementById("prev-notes").textContent = notes;
+
+      const tbody = document.getElementById("prev-items-tbody");
+      tbody.innerHTML = "";
+      let subtotal = 0;
+
+      invoiceLineItems.forEach(item => {
+        const lineTotal = item.qty * item.rate;
+        subtotal += lineTotal;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-2 pr-2 font-medium text-slate-700">${item.desc || "Service Item"}</td>
+          <td class="py-2 text-center text-slate-600">${item.qty}</td>
+          <td class="py-2 text-right text-slate-600">${formatINR(item.rate)}</td>
+          <td class="py-2 text-right font-semibold text-slate-900">${formatINR(lineTotal)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const halfGst = gstRate / 2;
+      const cgstAmt = Math.round((subtotal * halfGst) / 100);
+      const sgstAmt = Math.round((subtotal * halfGst) / 100);
+      const grandTotal = subtotal + cgstAmt + sgstAmt;
+
+      document.getElementById("prev-subtotal").textContent = formatINR(subtotal);
+      document.getElementById("prev-cgst-label").textContent = `CGST (${halfGst}%)`;
+      document.getElementById("prev-sgst-label").textContent = `SGST (${halfGst}%)`;
+      document.getElementById("prev-cgst").textContent = formatINR(cgstAmt);
+      document.getElementById("prev-sgst").textContent = formatINR(sgstAmt);
+      document.getElementById("prev-grand-total").textContent = formatINR(grandTotal);
+
+      return { client, invNo, dueDate, grandTotal };
+    }
+
+    function saveNewInvoice(sendWhatsApp) {
+      const { client, invNo, dueDate, grandTotal } = onInvoiceFormChange();
+      const autoCron = document.getElementById("inv-auto-wa").checked;
+
+      invoices.unshift({
+        id: invNo,
+        clientId: client.id,
+        amount: grandTotal,
+        dueDate: dueDate,
+        status: dueDate === TODAY_STR ? "due_today" : "upcoming",
+        daysText: dueDate === TODAY_STR ? "Due Today" : `Due ${dueDate}`,
+        autoCron: autoCron,
+        reminderCount: sendWhatsApp ? 1 : 0
+      });
+
+      client.totalBilled += grandTotal;
+      client.pending += grandTotal;
+
+      const nextNum = parseInt(invNo.split("-").pop() || "109", 10) + 1;
+      document.getElementById("inv-number").value = `INV-2026-${nextNum}`;
+
+      if (sendWhatsApp) {
+        waLogs.unshift({
+          time: "Just now",
+          clientName: client.name,
+          phone: client.phone,
+          invoiceId: invNo,
+          trigger: "New Invoice + PDF Dispatch",
+          status: "Delivered"
+        });
+        const sentEl = document.getElementById("kpi-wa-sent");
+        const numMatch = sentEl.textContent.match(/\d+/);
+        const currentCount = numMatch ? parseInt(numMatch[0], 10) : 48;
+        sentEl.textContent = `(${currentCount + 1} Sent)`;
+        showToast(`Invoice ${invNo} saved & sent to ${client.name} on WhatsApp!`, "whatsapp");
+      } else {
+        showToast(`Invoice ${invNo} (${formatINR(grandTotal)}) saved & added to Pending queue!`, "success");
+      }
+
+      switchView("pending");
+    }
+
+    // ---------- 6. PENDING & OVERDUE PAYMENTS VIEW ----------
+    function setPendingFilter(filter) {
+      activePendingFilter = filter;
+      document.querySelectorAll(".pfilter-btn").forEach(btn => {
+        const isActive = btn.dataset.pfilter === filter;
+        btn.className = isActive
+          ? "pfilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white transition"
+          : "pfilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+      });
+      renderPendingView();
+    }
+
+    function renderPendingView() {
+      const unpaidSum = invoices.filter(i => i.status !== "paid").reduce((s, i) => s + i.amount, 0);
+      document.getElementById("pending-view-total").textContent = formatINR(unpaidSum);
+
+      const filtered = invoices.filter(inv => {
+        if (activePendingFilter === "all") return true;
+        return inv.status === activePendingFilter;
+      });
+
+      const tbody = document.getElementById("pending-table-tbody");
+      tbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-sm text-slate-500">No invoices match this filter.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(inv => {
+        const client = getClientById(inv.clientId);
+        const isPaid = inv.status === "paid";
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/80 transition";
+        tr.innerHTML = `
+          <td class="py-4 px-5 font-bold text-brand-600">${inv.id}</td>
+          <td class="py-4 px-5">
+            <p class="font-semibold text-slate-800">${client.company}</p>
+            <p class="text-xs text-slate-400">${client.name} • ${client.phone}</p>
+          </td>
+          <td class="py-4 px-5 font-bold text-slate-900">${formatINR(inv.amount)}</td>
+          <td class="py-4 px-5 text-xs font-medium text-slate-600">${inv.dueDate}</td>
+          <td class="py-4 px-5">${getStatusBadge(inv.status, inv.daysText)}</td>
+          <td class="py-4 px-5 text-center">
+            <input type="checkbox" ${inv.autoCron && !isPaid ? "checked" : ""} ${isPaid ? "disabled" : ""} onchange="toggleInvoiceCron('${inv.id}')" class="w-4 h-4 accent-brand-600 rounded cursor-pointer" title="Toggle Auto-Reminder" />
+          </td>
+          <td class="py-4 px-5 text-right">
+            <div class="inline-flex items-center justify-end gap-2">
+              ${!isPaid ? `
+                <button onclick="openWaModal('${inv.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-semibold transition">
+                  <i class="fa-brands fa-whatsapp"></i>
+                  <span>Remind</span>
+                </button>
+                <button onclick="markInvoicePaid('${inv.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-600 text-brand-600 hover:text-white border border-brand-200 hover:border-brand-600 text-xs font-semibold transition">
+                  <i class="fa-solid fa-check"></i>
+                  <span>Mark Paid</span>
+                </button>
+              ` : `
+                <span class="text-xs font-semibold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Settled</span>
+              `}
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function toggleInvoiceCron(invId) {
+      const inv = invoices.find(i => i.id === invId);
+      if (!inv) return;
+      inv.autoCron = !inv.autoCron;
+      showToast(`Daily Auto-Scheduler ${inv.autoCron ? "enabled" : "paused"} for ${inv.id}`, "info");
+    }
+
+    function markInvoicePaid(invId) {
+      const inv = invoices.find(i => i.id === invId);
+      if (!inv || inv.status === "paid") return;
+      inv.status = "paid";
+      inv.daysText = "Paid Today";
+      inv.autoCron = false;
+
+      baseCollectedRevenue += inv.amount;
+      const client = getClientById(inv.clientId);
+      client.pending = Math.max(0, client.pending - inv.amount);
+
+      renderPendingView();
+      renderDashboard();
+      showToast(`${inv.id} marked as PAID (${formatINR(inv.amount)})! Auto-reminders stopped.`, "success");
+    }
+
+    // ---------- 7. ALL CLIENTS VIEW & ADD CLIENT MODAL ----------
+    function renderClientsView() {
+      const query = (document.getElementById("client-search-input")?.value || "").toLowerCase();
+      const grid = document.getElementById("clients-grid");
+      grid.innerHTML = "";
+
+      const filtered = clients.filter(c =>
+        c.name.toLowerCase().includes(query) ||
+        c.company.toLowerCase().includes(query) ||
+        c.phone.toLowerCase().includes(query) ||
+        (c.gstin && c.gstin.toLowerCase().includes(query))
+      );
+
+      filtered.forEach(c => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 font-display font-bold text-sm flex items-center justify-center border border-brand-200/70">
+                  ${c.company.substring(0, 2).toUpperCase()}
+                </div>
+                <div>
+                  <h4 class="font-display font-bold text-slate-900 text-sm">${c.company}</h4>
+                  <p class="text-xs text-slate-500">${c.name}</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${c.pending > 0 ? "bg-amber-50 text-amber-800 border border-amber-200" : "bg-emerald-50 text-emerald-700 border border-emerald-200"}">
+                ${c.pending > 0 ? "Due Pending" : "Clear"}
+              </span>
+            </div>
+
+            <div class="mt-4 space-y-1.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+              <p class="flex items-center justify-between">
+                <span class="text-slate-400">WhatsApp:</span>
+                <span class="font-semibold text-emerald-700"><i class="fa-brands fa-whatsapp mr-1"></i>${c.phone}</span>
+              </p>
+              <p class="flex items-center justify-between">
+                <span class="text-slate-400">GSTIN:</span>
+                <span class="font-mono text-[11px] font-semibold text-slate-700">${c.gstin || "N/A"}</span>
+              </p>
+              <p class="flex items-center justify-between">
+                <span class="text-slate-400">Total Billed:</span>
+                <span class="font-semibold text-slate-800">${formatINR(c.totalBilled)}</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Pending Balance</p>
+              <p class="font-display font-extrabold text-sm ${c.pending > 0 ? "text-rose-600" : "text-slate-800"}">${formatINR(c.pending)}</p>
+            </div>
+            <button onclick="quickInvoiceForClient(${c.id})" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-600 text-brand-600 hover:text-white border border-brand-200/80 text-xs font-semibold transition">
+              + Create Invoice
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function quickInvoiceForClient(clientId) {
+      switchView("generate");
+      document.getElementById("inv-client-select").value = clientId;
+      onInvoiceFormChange();
+    }
+
+    function openClientModal() {
+      const m = document.getElementById("client-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeClientModal() {
+      const m = document.getElementById("client-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function handleAddClient(e) {
+      e.preventDefault();
+      const name = document.getElementById("new-client-name").value.trim();
+      const company = document.getElementById("new-client-company").value.trim();
+      const phone = document.getElementById("new-client-phone").value.trim();
+      const gstin = document.getElementById("new-client-gst").value.trim().toUpperCase();
+
+      const newId = clients.length + 1;
+      clients.unshift({ id: newId, name, company, phone, gstin, totalBilled: 0, pending: 0 });
+
+      e.target.reset();
+      closeClientModal();
+      renderClientsView();
+      renderGenerateInvoiceView();
+      renderDashboard();
+      showToast(`Client "${company}" added with WhatsApp ${phone}!`, "success");
+    }
+
+    // ---------- 8. WHATSAPP 1-CLICK MODAL, LOGS & AUTO-SCHEDULER SETTINGS ----------
+    function buildReminderMessage(inv) {
+      const client = getClientById(inv.clientId);
+      const tpl = document.getElementById("wa-template-input").value;
+      return tpl
+        .replace(/\{\{client_name\}\}/g, client.name)
+        .replace(/\{\{invoice_no\}\}/g, inv.id)
+        .replace(/\{\{amount\}\}/g, formatINR(inv.amount))
+        .replace(/\{\{due_date\}\}/g, inv.dueDate);
+    }
+
+    function openWaModal(invId) {
+      const inv = invoices.find(i => i.id === invId);
+      if (!inv) return;
+      activeWaInvoiceId = invId;
+      const client = getClientById(inv.clientId);
+
+      document.getElementById("wa-modal-recipient").textContent = `To: ${client.name} (${client.phone})`;
+      document.getElementById("wa-modal-message").textContent = buildReminderMessage(inv);
+      document.getElementById("wa-modal-pdf").innerHTML = `<i class="fa-solid fa-file-pdf text-rose-400 mr-1"></i> ${inv.id}_${client.company.replace(/\s+/g, "")}.pdf`;
+
+      const modal = document.getElementById("wa-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeWaModal() {
+      const modal = document.getElementById("wa-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      activeWaInvoiceId = null;
+    }
+
+    function confirmSendWaReminder() {
+      if (!activeWaInvoiceId) return;
+      const inv = invoices.find(i => i.id === activeWaInvoiceId);
+      const client = getClientById(inv.clientId);
+
+      inv.reminderCount += 1;
+      waLogs.unshift({
+        time: "Just now",
+        clientName: client.name,
+        phone: client.phone,
+        invoiceId: inv.id,
+        trigger: "1-Click Manual Reminder",
+        status: "Delivered"
+      });
+
+      const sentEl = document.getElementById("kpi-wa-sent");
+      const numMatch = sentEl.textContent.match(/\d+/);
+      const currentCount = numMatch ? parseInt(numMatch[0], 10) : 48;
+      sentEl.textContent = `(${currentCount + 1} Sent)`;
+
+      closeWaModal();
+      renderDashboard();
+      renderWhatsAppView();
+      showToast(`WhatsApp reminder sent to ${client.name} (${client.phone})!`, "whatsapp");
+    }
+
+    function runBulkDemoReminders() {
+      const targets = invoices.filter(i => i.status !== "paid" && i.autoCron);
+      if (targets.length === 0) {
+        showToast("All scheduled invoices are already paid!", "info");
+        return;
+      }
+
+      targets.forEach(inv => {
+        const client = getClientById(inv.clientId);
+        waLogs.unshift({
+          time: "Just now",
+          clientName: client.name,
+          phone: client.phone,
+          invoiceId: inv.id,
+          trigger: "Auto-Scheduler Batch",
+          status: "Delivered"
+        });
+      });
+
+      const kpiEl = document.getElementById("kpi-wa-sent");
+      kpiEl.textContent = parseInt(kpiEl.textContent, 10) + targets.length;
+      renderDashboard();
+      showToast(`Auto-Scheduler executed: ${targets.length} WhatsApp Business Alerts sent!`, "whatsapp");
+    }
+
+    function toggleCronMaster() {
+      const isOn = document.getElementById("cron-master-toggle").checked;
+      document.getElementById("header-cron-label").textContent = isOn
+        ? "Daily Auto-Scheduler: ON (9:00 AM)"
+        : "Daily Auto-Scheduler: PAUSED";
+      document.getElementById("cron-dot").className = isOn
+        ? "w-2 h-2 rounded-full bg-emerald-500 animate-pulse"
+        : "w-2 h-2 rounded-full bg-slate-300";
+      showToast(isOn ? "Daily 9:00 AM Auto-Scheduler enabled." : "Daily Auto-Scheduler paused.", "info");
+    }
+
+    function updateLiveWaPreview() {
+      const sampleInv = invoices[0] || { id: "INV-2026-104", clientId: 1, amount: 88500, dueDate: "2026-11-27" };
+      document.getElementById("wa-live-preview-text").textContent = buildReminderMessage(sampleInv);
+    }
+
+    function renderWhatsAppView() {
+      updateLiveWaPreview();
+      const tbody = document.getElementById("wa-logs-tbody");
+      tbody.innerHTML = "";
+
+      waLogs.forEach(log => {
+        const isRead = log.status === "Read";
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/80 transition";
+        tr.innerHTML = `
+          <td class="py-3.5 px-5 text-xs text-slate-500 font-medium">${log.time}</td>
+          <td class="py-3.5 px-5">
+            <p class="font-semibold text-slate-800">${log.clientName}</p>
+            <p class="text-xs text-slate-400">${log.phone}</p>
+          </td>
+          <td class="py-3.5 px-5 font-bold text-brand-600 text-xs">${log.invoiceId}</td>
+          <td class="py-3.5 px-5 text-xs text-slate-600">${log.trigger}</td>
+          <td class="py-3.5 px-5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${isRead ? "bg-sky-50 text-sky-700 border border-sky-200" : "bg-emerald-50 text-emerald-700 border border-emerald-200"}">
+              <i class="fa-solid fa-check-double ${isRead ? "text-sky-500" : "text-emerald-600"}"></i>
+              <span>${log.status}</span>
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ---------- INITIALIZE APP ----------
+    window.addEventListener("DOMContentLoaded", () => {
+      renderDashboard();
+      renderGenerateInvoiceView();
+    });
+  </script>
+</body>
+</html>
