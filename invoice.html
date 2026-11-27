@@ -43,10 +43,17 @@
   </script>
 
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; color-scheme: light; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Strict mobile containment for grids, cards, inputs & date fields */
+    section, .bg-white, form, .grid > * { min-width: 0; max-width: 100%; }
+    input, select, textarea { min-width: 0; max-width: 100%; background-color: #ffffff; color: #0f172a; }
+    input[type="date"] { -webkit-appearance: none; appearance: none; min-height: 40px; }
 
     .nav-item.active {
       background: linear-gradient(90deg, #f1f5fb 0%, rgba(241, 245, 251, 0.4) 100%);
@@ -55,6 +62,18 @@
       font-weight: 600;
     }
 
+    /* Mobile Bottom Navigation & Explicit SVG Sizing */
+    .mobile-tab {
+      color: #475569;
+    }
+    .mobile-tab svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+    }
     .mobile-tab.active {
       color: #0f2952;
       font-weight: 700;
@@ -95,12 +114,15 @@
       body.print-offer #a4-offer-preview,
       body.print-offer #a4-offer-preview *,
       body.print-modal-inv #pdf-modal-sheet,
-      body.print-modal-inv #pdf-modal-sheet * {
+      body.print-modal-inv #pdf-modal-sheet *,
+      body.print-modal-offer #offer-modal-sheet,
+      body.print-modal-offer #offer-modal-sheet * {
         visibility: visible;
       }
       body.print-invoice #a4-invoice-preview,
       body.print-offer #a4-offer-preview,
-      body.print-modal-inv #pdf-modal-sheet {
+      body.print-modal-inv #pdf-modal-sheet,
+      body.print-modal-offer #offer-modal-sheet {
         position: fixed;
         left: 0;
         top: 0;
@@ -119,7 +141,7 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-4 sm:right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-2 sm:px-0"></div>
 
-  <div class="min-h-screen flex">
+  <div class="min-h-screen flex w-full overflow-x-hidden">
     <!-- ==================== DESKTOP LEFT SIDEBAR (>900px) ==================== -->
     <aside id="desktop-sidebar" class="sticky top-0 left-0 z-30 h-screen bg-white border-r border-slate-200 flex-col justify-between shrink-0" style="width: 268px;">
       <div>
@@ -153,20 +175,28 @@
               <span class="text-[10px] font-bold bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full">GST</span>
             </button>
 
-            <button onclick="switchView('offer')" data-nav="offer" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
-              <span class="flex items-center gap-3">
-                <i class="fa-solid fa-award w-4 text-center"></i>
-                <span>Offer Letter</span>
-              </span>
-              <span class="text-[10px] font-bold bg-indigo-50 text-brand-600 px-2 py-0.5 rounded-full">HR</span>
-            </button>
-
             <button onclick="switchView('pending')" data-nav="pending" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
               <span class="flex items-center gap-3">
                 <i class="fa-solid fa-file-invoice w-4 text-center"></i>
                 <span>All Invoices & Dues</span>
               </span>
               <span id="nav-pending-badge" class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">5</span>
+            </button>
+
+            <button onclick="switchView('offer')" data-nav="offer" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+              <span class="flex items-center gap-3">
+                <i class="fa-solid fa-award w-4 text-center"></i>
+                <span>Generate Offer Letter</span>
+              </span>
+              <span class="text-[10px] font-bold bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full">HR</span>
+            </button>
+
+            <button onclick="switchView('offers_list')" data-nav="offers_list" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+              <span class="flex items-center gap-3">
+                <i class="fa-solid fa-folder-open w-4 text-center"></i>
+                <span>All Offer Letters</span>
+              </span>
+              <span id="nav-offers-badge" class="text-[11px] font-bold bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full">4</span>
             </button>
 
             <button onclick="switchView('clients')" data-nav="clients" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
@@ -196,11 +226,11 @@
           </span>
           <div>
             <p class="text-xs font-bold text-slate-900">Cloud Sync Active</p>
-            <p class="text-[11px] text-slate-500">WhatsApp Business Alerts</p>
+            <p class="text-[11px] text-slate-500">Direct WhatsApp Dispatch</p>
           </div>
         </div>
         <p class="text-[11px] text-slate-600 leading-relaxed mb-3">
-          Daily Auto-Scheduler sends polite payment reminders & PDFs automatically.
+          1-click WhatsApp opens direct chat with pre-typed invoice & offer messages.
         </p>
         <button onclick="switchView('whatsapp')" class="w-full py-1.5 px-3 bg-white hover:bg-brand-600 hover:text-white text-brand-600 border border-brand-200 rounded-xl text-xs font-semibold transition-colors shadow-2xs">
           Manage Automation
@@ -209,10 +239,10 @@
     </aside>
 
     <!-- ==================== MAIN CONTENT AREA ==================== -->
-    <div id="main-content-wrap" class="flex-1 flex flex-col min-w-0">
+    <div id="main-content-wrap" class="flex-1 flex flex-col min-w-0 max-w-full">
       <!-- Top Header Bar -->
-      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3.5 sm:px-8 py-3.5 flex items-center justify-between gap-2 sm:gap-3">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <!-- Mobile Brand Mark -->
           <div class="flex min-[901px]:hidden w-9 h-9 rounded-xl bg-brand-600 text-white items-center justify-center shrink-0 shadow-xs">
             <i class="fa-solid fa-file-invoice-dollar text-sm"></i>
@@ -237,7 +267,7 @@
           </button>
 
           <!-- Quick New Invoice CTA -->
-          <button onclick="switchView('generate')" class="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-brand-600/20 transition-all active:scale-[0.98]">
+          <button onclick="switchView('generate')" class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-brand-600/20 transition-all active:scale-[0.98]">
             <i class="fa-solid fa-plus"></i>
             <span>New Invoice</span>
           </button>
@@ -256,20 +286,18 @@
       </header>
 
       <!-- Main Dynamic View Container -->
-      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+      <main class="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto min-w-0">
 
         <!-- ============================================================
-             VIEW 1: DASHBOARD OVERVIEW (WITH TIMELINE & DATE FILTER BAR)
+             VIEW 1: DASHBOARD OVERVIEW (TIMELINE FILTER + KPI + QUEUE)
              ============================================================ -->
-        <section id="view-dashboard" class="space-y-6">
-
-          <!-- Interactive Timeline & Date Range Filter Bar -->
+        <section id="view-dashboard" class="space-y-6 w-full min-w-0">
+          <!-- Timeline & Date Range Filter Bar -->
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="space-y-2">
               <div class="flex items-center gap-2">
-                <i class="fa-solid fa-calendar-days text-brand-600 text-xs"></i>
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Sales & Invoice Timeline Filter</span>
-                <span id="active-timeline-badge" class="text-[11px] font-semibold bg-brand-50 text-brand-600 border border-brand-200/80 px-2.5 py-0.5 rounded-full">Showing: All Time</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Timeline Filter</span>
+                <span id="active-timeline-badge" class="text-[11px] font-semibold bg-brand-50 text-brand-600 border border-brand-200/70 px-2.5 py-0.5 rounded-full">Showing: All Time</span>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="applyTimelinePreset('all')" data-tpreset="all" class="tpreset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white transition">
@@ -291,11 +319,11 @@
             <div class="flex flex-wrap items-end gap-2.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
               <div>
                 <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">From Date</label>
-                <input id="filter-from-date" type="date" onchange="applyCustomDateRange()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-brand-600 [color-scheme:light]" />
+                <input id="filter-from-date" type="date" onchange="applyCustomDateRange()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-brand-600" />
               </div>
               <div>
                 <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">To Date</label>
-                <input id="filter-to-date" type="date" onchange="applyCustomDateRange()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-brand-600 [color-scheme:light]" />
+                <input id="filter-to-date" type="date" onchange="applyCustomDateRange()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-brand-600" />
               </div>
               <button onclick="applyTimelinePreset('all')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
                 <i class="fa-solid fa-rotate-left mr-1 text-slate-400"></i> Reset
@@ -310,7 +338,7 @@
               <div class="flex items-start justify-between">
                 <div>
                   <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Billed / Sales</p>
-                  <h3 id="kpi-total-revenue" class="font-display font-extrabold text-2xl text-slate-900 mt-1.5">₹6,45,000</h3>
+                  <h3 id="kpi-total-revenue" class="font-display font-extrabold text-2xl text-slate-900 mt-1.5">₹6,79,500</h3>
                 </div>
                 <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-lg">
                   <i class="fa-solid fa-indian-rupee-sign"></i>
@@ -318,7 +346,7 @@
               </div>
               <div class="mt-4 flex items-center justify-between text-xs">
                 <span id="kpi-collected-sub" class="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
-                  Collected: ₹3,20,500
+                  Collected: ₹3,55,000
                 </span>
                 <span id="kpi-period-tag" class="text-slate-400">All Time</span>
               </div>
@@ -448,42 +476,42 @@
         </section>
 
         <!-- ============================================================
-             VIEW 2: GENERATE INVOICE (LIVE BUILDER + A4 PREVIEW)
+             VIEW 2: GENERATE INVOICE (MOBILE-PROOF BUILDER + A4 PREVIEW)
              ============================================================ -->
-        <section id="view-generate" class="hidden space-y-6">
-          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <section id="view-generate" class="hidden space-y-5 sm:space-y-6 w-full min-w-0">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start w-full min-w-0">
             <!-- Left Form Panel (7 cols) -->
-            <div class="xl:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-card space-y-6">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                <div>
-                  <h3 class="font-display font-bold text-slate-900 text-lg">Create GST Tax Invoice</h3>
-                  <p class="text-xs text-slate-500">Auto-calculates CGST/SGST and links client WhatsApp for reminders</p>
+            <div class="xl:col-span-7 w-full min-w-0 bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/90 shadow-card space-y-5 overflow-hidden">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                <div class="min-w-0">
+                  <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg">Create GST Tax Invoice</h3>
+                  <p class="text-xs text-slate-500">Auto-calculates CGST/SGST & opens direct WhatsApp chat</p>
                 </div>
-                <span class="px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-bold border border-brand-200/70">Live Preview</span>
+                <span class="px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-bold border border-brand-200/70 shrink-0">Live Preview</span>
               </div>
 
               <!-- Client & Invoice Meta -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="sm:col-span-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 w-full min-w-0">
+                <div class="sm:col-span-2 w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Select Client *</label>
-                  <div class="flex gap-2">
-                    <select id="inv-client-select" onchange="onInvoiceFormChange()" class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]">
+                  <div class="flex flex-col sm:flex-row gap-2 w-full min-w-0">
+                    <select id="inv-client-select" onchange="onInvoiceFormChange()" class="w-full sm:flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">
                       <!-- Options populated by JS -->
                     </select>
-                    <button type="button" onclick="openClientModal()" class="px-3.5 py-2.5 rounded-xl border border-brand-200 bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white text-xs font-semibold whitespace-nowrap transition">
+                    <button type="button" onclick="openClientModal()" class="w-full sm:w-auto shrink-0 px-3.5 py-2.5 rounded-xl border border-brand-200 bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white text-xs font-semibold text-center transition">
                       + New Client
                     </button>
                   </div>
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Invoice Number</label>
-                  <input id="inv-number" type="text" value="INV-2026-109" oninput="onInvoiceFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                  <input id="inv-number" type="text" value="INV-2026-109" oninput="onInvoiceFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">GST Rate (%)</label>
-                  <select id="inv-gst-rate" onchange="onInvoiceFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]">
+                  <select id="inv-gst-rate" onchange="onInvoiceFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">
                     <option value="18" selected>18% GST (9% CGST + 9% SGST)</option>
                     <option value="12">12% GST (6% CGST + 6% SGST)</option>
                     <option value="5">5% GST (2.5% CGST + 2.5% SGST)</option>
@@ -491,43 +519,43 @@
                   </select>
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Invoice Date</label>
-                  <input id="inv-date" type="date" onchange="onInvoiceFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]" />
+                  <input id="inv-date" type="date" onchange="onInvoiceFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Payment Due Date *</label>
-                  <input id="inv-due-date" type="date" onchange="onInvoiceFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]" />
+                  <input id="inv-due-date" type="date" onchange="onInvoiceFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
                 </div>
               </div>
 
               <!-- Dynamic Line Items -->
-              <div>
-                <div class="flex items-center justify-between mb-2.5">
+              <div class="w-full min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
                   <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Service / Line Items</label>
-                  <button type="button" onclick="addLineItem()" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                  <button type="button" onclick="addLineItem()" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1 shrink-0">
                     <i class="fa-solid fa-plus"></i> Add Service Row
                   </button>
                 </div>
 
-                <div class="space-y-2.5" id="line-items-container">
+                <div class="space-y-2.5 w-full min-w-0" id="line-items-container">
                   <!-- Dynamic rows injected by JS -->
                 </div>
               </div>
 
               <!-- WhatsApp Auto-Reminder Option + Notes -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200/80">
-                <div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 pt-3 border-t border-slate-200/80 w-full min-w-0">
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Payment Terms / Notes</label>
-                  <textarea id="inv-notes" rows="2" oninput="onInvoiceFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">Bank Transfer / UPI to Digital Whopper. Please quote Invoice # in remarks.</textarea>
+                  <textarea id="inv-notes" rows="2" oninput="onInvoiceFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">Bank Transfer / UPI to Digital Whopper. Please quote Invoice # in remarks.</textarea>
                 </div>
-                <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-3.5 flex flex-col justify-between">
-                  <div class="flex items-center justify-between">
+                <div class="w-full min-w-0 bg-emerald-50/90 border border-emerald-200 rounded-xl p-3.5 flex flex-col justify-between">
+                  <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
-                      <i class="fa-brands fa-whatsapp text-emerald-600 text-base"></i> Auto WhatsApp Reminder
+                      <i class="fa-brands fa-whatsapp text-emerald-600 text-base shrink-0"></i> Auto WhatsApp Reminder
                     </span>
-                    <input id="inv-auto-wa" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded cursor-pointer" />
+                    <input id="inv-auto-wa" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0" />
                   </div>
                   <p class="text-[11px] text-emerald-700 mt-1.5">
                     Automatically schedule reminder 3 days before due date & on due date.
@@ -536,71 +564,71 @@
               </div>
 
               <!-- Action Buttons -->
-              <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
-                <button type="button" onclick="printSection('print-invoice')" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+              <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center justify-end gap-2.5 sm:gap-3 pt-2 w-full min-w-0">
+                <button type="button" onclick="printSection('print-invoice')" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
                   <i class="fa-solid fa-file-pdf text-rose-500"></i>
                   <span>Download PDF</span>
                 </button>
-                <button type="button" onclick="saveNewInvoice(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
-                  <i class="fa-brands fa-whatsapp"></i>
-                  <span>Save & Send on WhatsApp</span>
+                <button type="button" onclick="saveNewInvoice(true)" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                  <i class="fa-brands fa-whatsapp text-base"></i>
+                  <span>Save & Open WhatsApp</span>
                 </button>
-                <button type="button" onclick="saveNewInvoice(false)" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-brand-600/20 transition flex items-center gap-2">
+                <button type="button" onclick="saveNewInvoice(false)" class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-brand-600/20 transition flex items-center gap-2">
                   <i class="fa-solid fa-check"></i>
                   <span>Save Invoice</span>
                 </button>
               </div>
             </div>
 
-            <!-- Right Live A4 Invoice Preview (5 cols — Crisp White Paper Sheet) -->
-            <div class="xl:col-span-5 bg-slate-100/90 p-3 sm:p-4 rounded-2xl border border-slate-200">
-              <div class="flex items-center justify-between px-1 pb-2.5 text-[11px] text-slate-500 font-medium">
+            <!-- Right Live A4 Invoice Preview (5 cols — Mobile-Safe Responsive Sheet) -->
+            <div class="xl:col-span-5 w-full min-w-0 bg-slate-100/90 p-2.5 sm:p-4 rounded-2xl border border-slate-200 overflow-hidden">
+              <div class="flex items-center justify-between px-1 pb-2 text-[11px] text-slate-500 font-medium">
                 <span><i class="fa-solid fa-file-lines mr-1.5 text-brand-600"></i>Printable A4 Tax Invoice</span>
                 <span>100% Scale</span>
               </div>
-              <div id="a4-invoice-preview" class="bg-white rounded-xl border border-slate-200/90 shadow-lg p-6 sm:p-7 text-slate-800">
+              <div id="a4-invoice-preview" class="w-full min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-lg p-4 sm:p-7 text-slate-800">
                 <!-- Invoice Header -->
-                <div class="flex justify-between items-start border-b border-slate-200 pb-5">
-                  <div>
+                <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-200 pb-4">
+                  <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                      <div class="w-7 h-7 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs font-bold">DW</div>
-                      <span class="font-display font-extrabold text-base text-slate-900">Digital Whopper</span>
+                      <div class="w-7 h-7 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs font-bold shrink-0">DW</div>
+                      <span class="font-display font-extrabold text-sm sm:text-base text-slate-900">Digital Whopper</span>
                     </div>
                     <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
                       402, Sapphire Corporate Park, Malviya Nagar<br>
                       Jaipur, Rajasthan 302017 • GSTIN: 08AABCD4921K1Z5
                     </p>
                   </div>
-                  <div class="text-right">
-                    <span class="inline-block px-2.5 py-1 rounded-md bg-brand-50 text-brand-600 font-display font-extrabold text-xs tracking-wider uppercase">TAX INVOICE</span>
-                    <p id="prev-inv-no" class="font-bold text-sm text-slate-900 mt-2">INV-2026-109</p>
+                  <div class="sm:text-right">
+                    <span class="inline-block px-2.5 py-1 rounded-md bg-brand-50 text-brand-600 font-display font-extrabold text-[11px] sm:text-xs tracking-wider uppercase">TAX INVOICE</span>
+                    <p id="prev-inv-no" class="font-bold text-sm text-slate-900 mt-1.5">INV-2026-109</p>
                     <p class="text-[11px] text-slate-500">Date: <span id="prev-inv-date">2026-11-27</span></p>
                     <p class="text-[11px] font-semibold text-rose-600">Due: <span id="prev-due-date">2026-12-05</span></p>
                   </div>
                 </div>
 
                 <!-- Billed To -->
-                <div class="py-4 border-b border-slate-200/80 flex justify-between items-start gap-4">
-                  <div>
+                <div class="py-4 border-b border-slate-200/80 flex flex-wrap justify-between items-start gap-3">
+                  <div class="min-w-0">
                     <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Billed To</p>
-                    <p id="prev-client-company" class="font-bold text-sm text-slate-900 mt-0.5">Rajesh Sharma — Supreme Advertising</p>
+                    <p id="prev-client-company" class="font-bold text-xs sm:text-sm text-slate-900 mt-0.5 break-words">Rajesh Sharma — Supreme Advertising</p>
                     <p id="prev-client-gst" class="text-[11px] text-slate-500">GSTIN: 08AABCS8812L1Z2</p>
                     <p id="prev-client-phone" class="text-[11px] text-emerald-700 font-medium mt-0.5">
                       <i class="fa-brands fa-whatsapp"></i> +91 98290 44510
                     </p>
                   </div>
-                  <div class="text-right">
+                  <div class="sm:text-right">
                     <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Place of Supply</p>
                     <p class="text-xs font-medium text-slate-700 mt-0.5">Rajasthan (08) • INR ₹</p>
                   </div>
                 </div>
 
                 <!-- Preview Items Table -->
-                <div class="py-4">
+                <div class="py-4 overflow-x-auto">
                   <table class="w-full text-left text-xs">
                     <thead>
                       <tr class="border-b border-slate-200 text-[10px] font-bold uppercase text-slate-400">
-                        <th class="pb-2">Description</th>
+                        <th class="pb-2 pr-2">Description</th>
                         <th class="pb-2 text-center">Qty</th>
                         <th class="pb-2 text-right">Rate</th>
                         <th class="pb-2 text-right">Amount</th>
@@ -634,7 +662,7 @@
 
                 <!-- Footer Notes & UPI QR Mock -->
                 <div class="mt-5 pt-4 border-t border-dashed border-slate-200 flex items-center justify-between gap-3">
-                  <p id="prev-notes" class="text-[10px] text-slate-500 leading-relaxed flex-1">
+                  <p id="prev-notes" class="text-[10px] text-slate-500 leading-relaxed flex-1 min-w-0">
                     Bank Transfer / UPI to Digital Whopper.
                   </p>
                   <div class="shrink-0 text-center bg-slate-50 border border-slate-200 rounded-lg p-2">
@@ -648,44 +676,46 @@
         </section>
 
         <!-- ============================================================
-             VIEW 3: OFFER LETTER GENERATOR (NEW DEDICATED SECTION)
+             VIEW 3: GENERATE OFFER LETTER (FORM + A4 LETTERHEAD PREVIEW)
              ============================================================ -->
-        <section id="view-offer" class="hidden space-y-6">
-          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <section id="view-offer" class="hidden space-y-5 sm:space-y-6 w-full min-w-0">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start w-full min-w-0">
             <!-- Left Offer Letter Form (6 cols) -->
-            <div class="xl:col-span-6 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-card space-y-5">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                <div>
-                  <h3 class="font-display font-bold text-slate-900 text-lg">Create Employee Offer Letter</h3>
-                  <p class="text-xs text-slate-500">Generate formal HR offer letters with instant PDF export & WhatsApp dispatch</p>
+            <div class="xl:col-span-6 w-full min-w-0 bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/90 shadow-card space-y-5 overflow-hidden">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                <div class="min-w-0">
+                  <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg">Create Employee Offer Letter</h3>
+                  <p class="text-xs text-slate-500">Save to All Offer Letters & send direct WhatsApp chat to candidate</p>
                 </div>
-                <span class="px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-bold border border-brand-200/70">HR Letterhead</span>
+                <button type="button" onclick="switchView('offers_list')" class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-600 text-xs font-semibold border border-brand-200/80 transition shrink-0">
+                  View All Offer Letters →
+                </button>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 w-full min-w-0">
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Candidate Full Name *</label>
-                  <input id="off-name" type="text" value="Aarav Sharma" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                  <input id="off-name" type="text" value="Aarav Sharma" oninput="onOfferFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Reference / Offer ID</label>
-                  <input id="off-ref" type="text" value="DW/HR/2026/084" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                  <input id="off-ref" type="text" value="DW/HR/2026/085" oninput="onOfferFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">WhatsApp Mobile Number *</label>
-                  <input id="off-phone" type="text" value="+91 98294 51208" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                  <input id="off-phone" type="text" value="+91 98294 51208" oninput="onOfferFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Candidate Email</label>
-                  <input id="off-email" type="email" value="aarav.sharma@gmail.com" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                  <input id="off-email" type="email" value="aarav.sharma@gmail.com" oninput="onOfferFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Designation / Job Role *</label>
-                  <select id="off-role-select" onchange="handleOfferRoleSelect()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]">
+                  <select id="off-role-select" onchange="handleOfferRoleSelect()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">
                     <option value="Senior Video Editor" selected>Senior Video Editor</option>
                     <option value="Performance Marketer">Performance Marketer</option>
                     <option value="Full-Stack Web Developer">Full-Stack Web Developer</option>
@@ -696,24 +726,24 @@
                   </select>
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Department</label>
-                  <input id="off-dept" type="text" value="Creative & Post-Production" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                  <input id="off-dept" type="text" value="Creative & Post-Production" oninput="onOfferFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
                 </div>
 
-                <div id="off-custom-role-wrap" class="hidden sm:col-span-2">
+                <div id="off-custom-role-wrap" class="hidden sm:col-span-2 w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Custom Job Role Title</label>
-                  <input id="off-custom-role" type="text" placeholder="e.g., Motion Graphics Designer" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                  <input id="off-custom-role" type="text" placeholder="e.g., Motion Graphics Designer" oninput="onOfferFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Monthly In-Hand / Gross Salary (₹) *</label>
-                  <input id="off-monthly-salary" type="number" min="0" value="45000" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                  <input id="off-monthly-salary" type="number" min="0" value="45000" oninput="onOfferFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Employment Type</label>
-                  <select id="off-emp-type" onchange="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]">
+                  <select id="off-emp-type" onchange="onOfferFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">
                     <option value="Full-Time (On-Site)" selected>Full-Time (On-Site)</option>
                     <option value="Full-Time (Hybrid)">Full-Time (Hybrid)</option>
                     <option value="Paid Internship (3 Months)">Paid Internship (3 Months)</option>
@@ -721,19 +751,19 @@
                   </select>
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Date of Joining *</label>
-                  <input id="off-joining-date" type="date" value="2026-12-01" onchange="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]" />
+                  <input id="off-joining-date" type="date" value="2026-12-01" onchange="onOfferFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Work Location</label>
-                  <input id="off-location" type="text" value="Malviya Nagar, Jaipur" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                  <input id="off-location" type="text" value="Malviya Nagar, Jaipur" oninput="onOfferFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Probation Period</label>
-                  <select id="off-probation" onchange="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]">
+                  <select id="off-probation" onchange="onOfferFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">
                     <option value="3 Months" selected>3 Months</option>
                     <option value="6 Months">6 Months</option>
                     <option value="1 Month">1 Month</option>
@@ -741,55 +771,59 @@
                   </select>
                 </div>
 
-                <div>
+                <div class="w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Notice Period</label>
-                  <select id="off-notice" onchange="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]">
+                  <select id="off-notice" onchange="onOfferFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">
                     <option value="30 Days" selected>30 Days</option>
                     <option value="45 Days">45 Days</option>
                     <option value="15 Days">15 Days</option>
                   </select>
                 </div>
 
-                <div class="sm:col-span-2">
+                <div class="sm:col-span-2 w-full min-w-0">
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Additional Perks / Special Clauses</label>
-                  <textarea id="off-notes" rows="2" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">Includes performance-linked quarterly bonuses, 5-day work week (Mon–Fri), and Mac workstation provided at office.</textarea>
+                  <textarea id="off-notes" rows="2" oninput="onOfferFormChange()" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">Includes performance-linked quarterly bonuses, 5-day work week (Mon–Fri), and Mac workstation provided at office.</textarea>
                 </div>
               </div>
 
               <!-- Action Buttons -->
-              <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100">
-                <button type="button" onclick="printSection('print-offer')" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+              <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center justify-end gap-2.5 sm:gap-3 pt-3 border-t border-slate-100 w-full min-w-0">
+                <button type="button" onclick="printSection('print-offer')" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
                   <i class="fa-solid fa-file-pdf text-rose-500"></i>
-                  <span>Download / Print PDF</span>
+                  <span>Download PDF</span>
                 </button>
-                <button type="button" onclick="shareOfferOnWhatsApp()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                <button type="button" onclick="saveNewOfferLetter(true)" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
                   <i class="fa-brands fa-whatsapp text-base"></i>
-                  <span>1-Click Share on WhatsApp</span>
+                  <span>Save & Open WhatsApp</span>
+                </button>
+                <button type="button" onclick="saveNewOfferLetter(false)" class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-brand-600/20 transition flex items-center gap-2">
+                  <i class="fa-solid fa-check"></i>
+                  <span>Save Offer Letter</span>
                 </button>
               </div>
             </div>
 
-            <!-- Right Live A4 Offer Letter Preview (6 cols — Crisp White Formal Letterhead) -->
-            <div class="xl:col-span-6 bg-slate-100/90 p-3 sm:p-4 rounded-2xl border border-slate-200">
-              <div class="flex items-center justify-between px-1 pb-2.5 text-[11px] text-slate-500 font-medium">
+            <!-- Right Live A4 Offer Letter Preview (6 cols — Mobile-Safe Formal Letterhead) -->
+            <div class="xl:col-span-6 w-full min-w-0 bg-slate-100/90 p-2.5 sm:p-4 rounded-2xl border border-slate-200 overflow-hidden">
+              <div class="flex items-center justify-between px-1 pb-2 text-[11px] text-slate-500 font-medium">
                 <span><i class="fa-solid fa-award mr-1.5 text-brand-600"></i>Printable Formal Offer Letter</span>
                 <span>A4 Letterhead</span>
               </div>
 
-              <div id="a4-offer-preview" class="bg-white rounded-xl border border-slate-200/90 shadow-lg p-6 sm:p-8 text-slate-800 space-y-5">
+              <div id="a4-offer-preview" class="w-full min-w-0 bg-white rounded-xl border border-slate-200/90 shadow-lg p-4 sm:p-8 text-slate-800 space-y-5">
                 <!-- Company Letterhead -->
                 <div class="flex flex-wrap justify-between items-start gap-3 border-b-2 border-brand-600 pb-4">
-                  <div>
+                  <div class="min-w-0">
                     <div class="flex items-center gap-2.5">
-                      <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs font-extrabold">DW</div>
-                      <div>
-                        <span class="font-display font-extrabold text-base text-slate-900 block leading-none">Digital Whopper</span>
+                      <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs font-extrabold shrink-0">DW</div>
+                      <div class="min-w-0">
+                        <span class="font-display font-extrabold text-sm sm:text-base text-slate-900 block leading-none">Digital Whopper</span>
                         <span class="text-[10px] font-semibold uppercase tracking-wider text-brand-600">Creative & Growth Marketing Agency</span>
                       </div>
                     </div>
                   </div>
-                  <div class="text-right text-[11px] text-slate-500">
-                    <p class="font-bold text-slate-800">Ref: <span id="prev-off-ref">DW/HR/2026/084</span></p>
+                  <div class="sm:text-right text-[11px] text-slate-500">
+                    <p class="font-bold text-slate-800">Ref: <span id="prev-off-ref">DW/HR/2026/085</span></p>
                     <p>Date: 27 Nov 2026</p>
                     <p>Malviya Nagar, Jaipur</p>
                   </div>
@@ -809,7 +843,7 @@
                 </div>
 
                 <!-- Key Employment Terms Grid -->
-                <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 grid grid-cols-2 gap-3 text-xs">
+                <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
                     <p class="text-[10px] font-bold uppercase text-slate-400">Joining Date</p>
                     <p id="prev-off-joining" class="font-bold text-slate-900 mt-0.5">2026-12-01</p>
@@ -829,7 +863,7 @@
                 </div>
 
                 <!-- Compensation Breakdown Table -->
-                <div>
+                <div class="overflow-x-auto">
                   <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Compensation Structure (INR)</p>
                   <table class="w-full text-left text-xs border border-slate-200 rounded-lg overflow-hidden">
                     <thead>
@@ -866,7 +900,7 @@
                 </div>
 
                 <!-- Signatories -->
-                <div class="pt-4 border-t border-slate-200 flex items-end justify-between text-xs">
+                <div class="pt-4 border-t border-slate-200 flex flex-wrap items-end justify-between gap-4 text-xs">
                   <div>
                     <p class="font-display font-bold text-brand-600 text-sm italic">Authorized Signatory</p>
                     <p class="font-bold text-slate-900 mt-1">Founder & Managing Director</p>
@@ -879,6 +913,62 @@
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 3B: ALL OFFER LETTERS DIRECTORY (CENTRALIZED LIST + DIRECT WA)
+             ============================================================ -->
+        <section id="view-offers_list" class="hidden space-y-6 w-full min-w-0">
+          <!-- Filter & Search Bar -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="setOfferFilter('all')" data-ofilter="all" class="ofilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white transition">
+                All Offer Letters
+              </button>
+              <button onclick="setOfferFilter('Sent')" data-ofilter="Sent" class="ofilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                Sent on WhatsApp
+              </button>
+              <button onclick="setOfferFilter('Accepted')" data-ofilter="Accepted" class="ofilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                Accepted
+              </button>
+              <button onclick="setOfferFilter('Draft')" data-ofilter="Draft" class="ofilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                Draft
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative flex-1 sm:min-w-[220px]">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input id="offer-search-input" type="text" oninput="renderAllOfferLettersView()" placeholder="Search candidate, role, or phone..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand-600" />
+              </div>
+              <button onclick="switchView('offer')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-2xs transition">
+                <i class="fa-solid fa-plus"></i>
+                <span>New Offer Letter</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Offer Letters Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
+                    <th class="py-3.5 px-5">Offer Ref #</th>
+                    <th class="py-3.5 px-5">Candidate & WhatsApp</th>
+                    <th class="py-3.5 px-5">Role & Department</th>
+                    <th class="py-3.5 px-5">Salary (Monthly / CTC)</th>
+                    <th class="py-3.5 px-5">Joining Date</th>
+                    <th class="py-3.5 px-5">Status</th>
+                    <th class="py-3.5 px-5 text-right">PDF & Direct WhatsApp</th>
+                  </tr>
+                </thead>
+                <tbody id="offers-list-tbody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated dynamically via JS -->
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -1125,38 +1215,57 @@
 
   <!-- ==================== MOBILE APP BOTTOM NAVIGATION BAR (<=900px) ==================== -->
   <nav id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-bottom-nav hidden items-center justify-around px-1 py-1.5">
-    <button onclick="switchView('dashboard')" data-mnav="dashboard" class="mobile-tab active flex-1 flex flex-col items-center justify-center py-1 text-[11px] text-slate-500 transition">
+    <button type="button" onclick="switchView('dashboard')" data-mnav="dashboard" class="mobile-tab active flex-1 flex flex-col items-center justify-center py-1 text-[11px] transition">
       <span class="tab-icon-wrap w-9 h-7 rounded-full flex items-center justify-center mb-0.5">
-        <i class="fa-solid fa-house text-sm"></i>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path>
+        </svg>
       </span>
       <span>Home</span>
     </button>
 
-    <button onclick="switchView('generate')" data-mnav="generate" class="mobile-tab flex-1 flex flex-col items-center justify-center py-1 text-[11px] text-slate-500 transition">
+    <button type="button" onclick="switchView('generate')" data-mnav="generate" class="mobile-tab flex-1 flex flex-col items-center justify-center py-1 text-[11px] transition">
       <span class="tab-icon-wrap w-9 h-7 rounded-full flex items-center justify-center mb-0.5">
-        <i class="fa-solid fa-file-circle-plus text-sm"></i>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="12" y1="18" x2="12" y2="12"></line>
+          <line x1="9" y1="15" x2="15" y2="15"></line>
+        </svg>
       </span>
       <span>Invoice</span>
     </button>
 
-    <button onclick="switchView('offer')" data-mnav="offer" class="mobile-tab flex-1 flex flex-col items-center justify-center py-1 text-[11px] text-slate-500 transition">
+    <button type="button" onclick="switchView('offer')" data-mnav="offer" class="mobile-tab flex-1 flex flex-col items-center justify-center py-1 text-[11px] transition">
       <span class="tab-icon-wrap w-9 h-7 rounded-full flex items-center justify-center mb-0.5">
-        <i class="fa-solid fa-award text-sm"></i>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="6"></circle>
+          <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"></path>
+        </svg>
       </span>
       <span>Offer Letter</span>
     </button>
 
-    <button onclick="switchView('pending')" data-mnav="pending" class="mobile-tab relative flex-1 flex flex-col items-center justify-center py-1 text-[11px] text-slate-500 transition">
+    <button type="button" onclick="switchView('pending')" data-mnav="pending" class="mobile-tab relative flex-1 flex flex-col items-center justify-center py-1 text-[11px] transition">
       <span class="tab-icon-wrap w-9 h-7 rounded-full flex items-center justify-center mb-0.5">
-        <i class="fa-solid fa-file-invoice text-sm"></i>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="8" y1="13" x2="16" y2="13"></line>
+          <line x1="8" y1="17" x2="16" y2="17"></line>
+        </svg>
       </span>
       <span>Invoices</span>
       <span id="mobile-pending-dot" class="absolute top-1 right-4 w-2 h-2 rounded-full bg-amber-500"></span>
     </button>
 
-    <button onclick="toggleMobileMoreDrawer()" data-mnav="more" class="mobile-tab flex-1 flex flex-col items-center justify-center py-1 text-[11px] text-slate-500 transition">
+    <button type="button" id="mnav-more" onclick="toggleMobileMoreDrawer()" data-mnav="more" class="mobile-tab flex-1 flex flex-col items-center justify-center py-1 text-[11px] transition">
       <span class="tab-icon-wrap w-9 h-7 rounded-full flex items-center justify-center mb-0.5">
-        <i class="fa-solid fa-grid-2 text-sm"></i>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+        </svg>
       </span>
       <span>More</span>
     </button>
@@ -1172,21 +1281,35 @@
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
-      <div class="grid grid-cols-2 gap-3">
-        <button onclick="toggleMobileMoreDrawer(); switchView('clients');" class="p-4 rounded-2xl bg-brand-50/70 border border-brand-200/80 text-left hover:bg-brand-50 transition">
-          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center mb-2.5">
-            <i class="fa-solid fa-users"></i>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button onclick="toggleMobileMoreDrawer(); switchView('offers_list');" class="p-3.5 rounded-2xl bg-brand-50/70 border border-brand-200/80 text-left hover:bg-brand-50 transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-folder-open"></i>
           </div>
-          <p class="font-display font-bold text-slate-900 text-sm">All Clients</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Directory & GSTINs</p>
+          <div>
+            <p class="font-display font-bold text-slate-900 text-sm">All Offer Letters</p>
+            <p class="text-[11px] text-slate-500">View PDFs & Direct WhatsApp</p>
+          </div>
         </button>
 
-        <button onclick="toggleMobileMoreDrawer(); switchView('whatsapp');" class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-left hover:bg-emerald-50 transition">
-          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-2.5">
+        <button onclick="toggleMobileMoreDrawer(); switchView('clients');" class="p-3.5 rounded-2xl bg-brand-50/70 border border-brand-200/80 text-left hover:bg-brand-50 transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <div>
+            <p class="font-display font-bold text-slate-900 text-sm">All Clients</p>
+            <p class="text-[11px] text-slate-500">Directory & GSTINs</p>
+          </div>
+        </button>
+
+        <button onclick="toggleMobileMoreDrawer(); switchView('whatsapp');" class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-left hover:bg-emerald-50 transition flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
             <i class="fa-brands fa-whatsapp text-lg"></i>
           </div>
-          <p class="font-display font-bold text-slate-900 text-sm">WhatsApp Logs</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Auto-Scheduler & Alerts</p>
+          <div>
+            <p class="font-display font-bold text-slate-900 text-sm">WhatsApp Logs</p>
+            <p class="text-[11px] text-slate-500">Auto-Scheduler & Alerts</p>
+          </div>
         </button>
       </div>
     </div>
@@ -1262,36 +1385,35 @@
             <input id="new-client-gst" type="text" placeholder="08AABCR1234F1Z9" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 uppercase placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
           </div>
         </div>
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button type="button" onclick="closeClientModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm">Save Client</button>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeClientModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm">Save Client</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: PRINTABLE A4 INVOICE PDF PREVIEW ==================== -->
+  <!-- ==================== MODAL 3: PRINTABLE INVOICE PDF PREVIEW ==================== -->
   <div id="pdf-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto" onclick="if(event.target === this) closePdfPreviewModal()">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
-      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-file-pdf text-rose-500 text-base"></i>
-          <h4 id="pdf-modal-title" class="font-display font-bold text-slate-900 text-sm">Invoice PDF Preview</h4>
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <i class="fa-solid fa-file-pdf text-rose-500 text-base shrink-0"></i>
+          <h4 id="pdf-modal-title" class="font-display font-bold text-slate-900 text-sm truncate">Invoice.pdf</h4>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <button onclick="printSection('print-modal-inv')" class="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-2xs">
             <i class="fa-solid fa-download"></i>
             <span>Print / Save PDF</span>
           </button>
-          <button onclick="closePdfPreviewModal()" class="text-slate-400 hover:text-slate-700 p-1.5">
+          <button onclick="closePdfPreviewModal()" class="text-slate-400 hover:text-slate-700 p-1">
             <i class="fa-solid fa-xmark text-lg"></i>
           </button>
         </div>
       </div>
 
-      <!-- Crisp A4 Printable Invoice Body -->
-      <div id="pdf-modal-sheet" class="p-6 sm:p-8 bg-white text-slate-800 space-y-5">
-        <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+      <div id="pdf-modal-sheet" class="p-5 sm:p-7 bg-white text-slate-800 space-y-5">
+        <div class="flex justify-between items-start gap-3 border-b border-slate-200 pb-4">
           <div>
             <div class="flex items-center gap-2">
               <div class="w-7 h-7 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs font-bold">DW</div>
@@ -1310,39 +1432,127 @@
           </div>
         </div>
 
-        <div class="flex justify-between items-start gap-4 border-b border-slate-200/80 pb-4">
+        <div class="flex justify-between items-start gap-3 border-b border-slate-200/80 pb-4">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Billed To</p>
-            <p id="m-inv-client" class="font-bold text-sm text-slate-900 mt-0.5">Supreme Advertising</p>
+            <p id="m-inv-client" class="font-bold text-sm text-slate-900 mt-0.5">Supreme Advertising (Rajesh Sharma)</p>
             <p id="m-inv-gst" class="text-[11px] text-slate-500">GSTIN: 08AABCS8812L1Z2</p>
             <p id="m-inv-phone" class="text-[11px] text-emerald-700 font-medium mt-0.5">+91 98290 44510</p>
           </div>
           <div id="m-inv-status-wrap" class="text-right"></div>
         </div>
 
-        <table class="w-full text-left text-xs">
-          <thead>
-            <tr class="border-b border-slate-200 text-[10px] font-bold uppercase text-slate-400">
-              <th class="pb-2">Service Description</th>
-              <th class="pb-2 text-right">Amount (Incl. 18% GST)</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr>
-              <td id="m-inv-service" class="py-3 font-medium text-slate-800">Agency Digital Marketing & Creative Retainer</td>
-              <td id="m-inv-subtotal" class="py-3 text-right font-semibold text-slate-900">₹88,500</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div class="border-t border-slate-200 pt-3 flex justify-between items-center text-sm font-extrabold text-brand-600">
-          <span>Total Invoice Payable</span>
-          <span id="m-inv-total" class="text-base">₹88,500</span>
+        <div class="py-1">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-[10px] font-bold uppercase text-slate-400">
+                <th class="pb-2">Service Description</th>
+                <th class="pb-2 text-right">Amount (Incl. GST)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="m-inv-service" class="py-3 font-medium text-slate-800">Brand Campaign & Social Media Retainer</td>
+                <td id="m-inv-subtotal" class="py-3 text-right font-bold text-slate-900">₹88,500</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
-        <div class="pt-3 border-t border-dashed border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
-          <span>Thank you for partnering with Digital Whopper!</span>
-          <span class="font-semibold text-slate-700">UPI: digitalwhopper@icici</span>
+        <div class="border-t border-slate-200 pt-3 flex items-center justify-between text-sm font-extrabold text-brand-600">
+          <span>Total Invoice Payable</span>
+          <span id="m-inv-total" class="text-lg">₹88,500</span>
+        </div>
+
+        <div class="pt-3 border-t border-dashed border-slate-200 flex items-center justify-between gap-3 text-[10px] text-slate-500">
+          <p>Bank: ICICI Bank • A/C: 001205009821 • IFSC: ICIC0000012 • UPI: digitalwhopper@icici</p>
+          <span class="font-bold text-slate-700 shrink-0">Authorized Signatory</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: PRINTABLE OFFER LETTER PDF PREVIEW ==================== -->
+  <div id="offer-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto" onclick="if(event.target === this) closeOfferPreviewModal()">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <i class="fa-solid fa-award text-brand-600 text-base shrink-0"></i>
+          <h4 id="offer-modal-title" class="font-display font-bold text-slate-900 text-sm truncate">Offer Letter PDF</h4>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="offer-modal-wa-btn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-2xs">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>WhatsApp</span>
+          </button>
+          <button onclick="printSection('print-modal-offer')" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-2xs">
+            <i class="fa-solid fa-download"></i>
+            <span>Print / PDF</span>
+          </button>
+          <button onclick="closeOfferPreviewModal()" class="text-slate-400 hover:text-slate-700 p-1">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="offer-modal-sheet" class="p-5 sm:p-8 bg-white text-slate-800 space-y-5">
+        <div class="flex flex-wrap justify-between items-start gap-3 border-b-2 border-brand-600 pb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs font-extrabold">DW</div>
+            <div>
+              <span class="font-display font-extrabold text-base text-slate-900 block leading-none">Digital Whopper</span>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-brand-600">Creative & Growth Marketing Agency</span>
+            </div>
+          </div>
+          <div class="text-right text-[11px] text-slate-500">
+            <p class="font-bold text-slate-800">Ref: <span id="mo-ref">DW/HR/2026/084</span></p>
+            <p>Jaipur, Rajasthan</p>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <span class="inline-block px-3 py-1 rounded-md bg-brand-50 text-brand-600 font-display font-extrabold text-xs tracking-widest uppercase">LETTER OF EMPLOYMENT OFFER</span>
+        </div>
+
+        <div class="space-y-2.5 text-xs leading-relaxed text-slate-700">
+          <p>Dear <strong id="mo-name" class="text-slate-900">Aarav Sharma</strong> (<span id="mo-phone" class="text-emerald-700 font-medium">+91 98294 51208</span>),</p>
+          <p>
+            <strong class="text-slate-900">Digital Whopper</strong> is pleased to offer you the role of <strong id="mo-role" class="text-brand-600">Senior Video Editor</strong> in our <strong id="mo-dept" class="text-slate-900">Creative & Post-Production</strong> team.
+          </p>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <p class="text-[10px] font-bold uppercase text-slate-400">Joining Date</p>
+            <p id="mo-joining" class="font-bold text-slate-900 mt-0.5">2026-12-01</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase text-slate-400">Monthly / Annual CTC</p>
+            <p id="mo-ctc" class="font-bold text-brand-600 mt-0.5">₹45,000 / ₹5,40,000</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase text-slate-400">Work Location</p>
+            <p id="mo-location" class="font-semibold text-slate-800 mt-0.5">Malviya Nagar, Jaipur</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase text-slate-400">Employment Type</p>
+            <p id="mo-type" class="font-semibold text-slate-800 mt-0.5">Full-Time (On-Site)</p>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-slate-600 leading-relaxed bg-slate-50/70 p-3 rounded-lg border border-slate-200/70">
+          <strong class="text-slate-800">Terms & Perks:</strong> <span id="mo-notes"></span>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex items-end justify-between text-xs">
+          <div>
+            <p class="font-display font-bold text-brand-600 text-sm italic">Authorized Signatory</p>
+            <p class="font-bold text-slate-900 mt-1">Founder & Managing Director, Digital Whopper</p>
+          </div>
+          <div class="text-right">
+            <div class="w-28 border-b border-slate-400 mb-1 ml-auto"></div>
+            <p class="font-semibold text-slate-700" id="mo-sign">Aarav Sharma</p>
+          </div>
         </div>
       </div>
     </div>
@@ -1361,7 +1571,6 @@
       { id: 6, name: "Ananya Verma", company: "Verma Studio Jaipur", phone: "+91 99876 30112", gstin: "08AABCV6102H1Z9", totalBilled: 295000, pending: 0 }
     ];
 
-    // Invoices include billedDate so Timeline & Date Range filtering works across months
     let invoices = [
       { id: "INV-2026-104", clientId: 1, amount: 88500, billedDate: "2026-11-12", dueDate: "2026-11-22", status: "overdue", daysText: "5 days overdue", autoCron: true, reminderCount: 2, service: "Brand Campaign & Social Media Retainer" },
       { id: "INV-2026-105", clientId: 3, amount: 106200, billedDate: "2026-11-14", dueDate: "2026-11-24", status: "overdue", daysText: "3 days overdue", autoCron: true, reminderCount: 1, service: "E-Commerce Website & Performance Ads" },
@@ -1377,19 +1586,27 @@
       { time: "Today, 09:00 AM", clientName: "Meenakshi Agarwal", phone: "+91 98291 77321", invoiceId: "INV-2026-106", trigger: "Auto-Scheduler (Due Today)", status: "Read" },
       { time: "Yesterday, 09:00 AM", clientName: "Vikramaditya Singh", phone: "+91 97654 12890", invoiceId: "INV-2026-105", trigger: "Auto-Scheduler (Overdue +2d)", status: "Read" },
       { time: "25 Nov, 04:15 PM", clientName: "Rajesh Sharma", phone: "+91 98290 44510", invoiceId: "INV-2026-104", trigger: "1-Click Invoice Share", status: "Delivered" },
-      { time: "24 Nov, 11:30 AM", clientName: "Riya Malhotra", phone: "+91 98290 88120", invoiceId: "DW/HR/2026/081", trigger: "HR Offer Letter Share", status: "Read" }
+      { time: "24 Nov, 09:00 AM", clientName: "Mahesh Sahu", phone: "+91 94140 55109", invoiceId: "INV-2026-107", trigger: "Auto-Scheduler (3 Days Before)", status: "Read" },
+      { time: "22 Nov, 11:30 AM", clientName: "Aarav Sharma", phone: "+91 98294 51208", invoiceId: "DW/HR/2026/084", trigger: "Direct WhatsApp Offer Letter", status: "Read" }
     ];
 
     let invoiceLineItems = [
-      { desc: "Brand Campaign & Creative Design Retainer", qty: 1, rate: 55000 },
-      { desc: "Digital Storefront & Catalog Setup", qty: 1, rate: 20000 }
+      { desc: "Social Media Marketing & Reels Production (Monthly)", qty: 1, rate: 45000 },
+      { desc: "Meta & Google Performance Ad Management", qty: 1, rate: 25000 }
+    ];
+
+    let offerLetters = [
+      { id: "DW/HR/2026/084", name: "Aarav Sharma", phone: "+91 98294 51208", email: "aarav.sharma@gmail.com", role: "Senior Video Editor", dept: "Creative & Post-Production", monthly: 45000, empType: "Full-Time (On-Site)", joiningDate: "2026-12-01", location: "Malviya Nagar, Jaipur", probation: "3 Months", notice: "30 Days", status: "Sent", notes: "Includes performance-linked quarterly bonuses, 5-day work week (Mon–Fri), and Mac workstation provided at office." },
+      { id: "DW/HR/2026/083", name: "Riya Malhotra", phone: "+91 98290 88120", email: "riya.malhotra@gmail.com", role: "Performance Marketer", dept: "Paid Media & Growth", monthly: 50000, empType: "Full-Time (On-Site)", joiningDate: "2026-12-05", location: "Malviya Nagar, Jaipur", probation: "3 Months", notice: "30 Days", status: "Accepted", notes: "Includes Meta & Google Ads certification allowance and quarterly ROAS performance incentives." },
+      { id: "DW/HR/2026/082", name: "Kabir Rathore", phone: "+91 97845 61209", email: "kabir.dev@gmail.com", role: "Full-Stack Web Developer", dept: "Web & Tech Engineering", monthly: 60000, empType: "Full-Time (Hybrid)", joiningDate: "2026-12-10", location: "Malviya Nagar, Jaipur", probation: "3 Months", notice: "45 Days", status: "Sent", notes: "MacBook Pro workstation provided along with flexible hybrid sprint schedule." },
+      { id: "DW/HR/2026/081", name: "Sneha Joshi", phone: "+91 94142 33901", email: "sneha.joshi@gmail.com", role: "Social Media & Content Strategist", dept: "Brand & Content Studio", monthly: 38000, empType: "Full-Time (On-Site)", joiningDate: "2026-12-03", location: "Malviya Nagar, Jaipur", probation: "3 Months", notice: "30 Days", status: "Draft", notes: "Responsible for brand content calendars, reel scripting, and creator collaborations." }
     ];
 
     let activePendingFilter = "all";
+    let activeOfferFilter = "all";
     let activeWaInvoiceId = null;
     let totalWaRemindersSent = 48;
 
-    // Dashboard Timeline Filter State
     let timelinePreset = "all";
     let timelineFrom = "";
     let timelineTo = "";
@@ -1405,9 +1622,66 @@
     }
 
     function printSection(printClass) {
-      document.body.classList.remove("print-invoice", "print-offer", "print-modal-inv");
+      document.body.classList.remove("print-invoice", "print-offer", "print-modal-inv", "print-modal-offer");
       document.body.classList.add(printClass);
       window.print();
+    }
+
+    function launchDirectWhatsApp(phone, message, recipientLabel, docRef, triggerType) {
+      let digits = String(phone || "").replace(/\D/g, "");
+      if (digits.length === 10) {
+        digits = "91" + digits;
+      }
+      const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+
+      totalWaRemindersSent += 1;
+      waLogs.unshift({
+        time: "Just now",
+        clientName: recipientLabel,
+        phone: phone,
+        invoiceId: docRef,
+        trigger: triggerType,
+        status: "Delivered"
+      });
+      renderDashboard();
+      showToast(`Opening WhatsApp chat for ${recipientLabel} (${phone}) with pre-filled message!`, "whatsapp");
+    }
+
+    function sendInvoiceDirectWhatsApp(invId) {
+      const inv = invoices.find(i => i.id === invId);
+      if (!inv) return;
+      const client = getClientById(inv.clientId);
+      inv.reminderCount = (inv.reminderCount || 0) + 1;
+
+      const msg =
+        `Hello ${client.name},\n\n` +
+        `Greetings from *Digital Whopper*! Here are the details for Invoice *${inv.id}*:\n` +
+        `• *Company:* ${client.company}\n` +
+        `• *Amount Payable:* ${formatINR(inv.amount)} (Incl. GST)\n` +
+        `• *Payment Due Date:* ${inv.dueDate}\n\n` +
+        `Kindly arrange payment via Bank Transfer / UPI (digitalwhopper@icici). Please ignore if already paid. Thank you!`;
+
+      launchDirectWhatsApp(client.phone, msg, `${client.name} (${client.company})`, inv.id, "Direct WhatsApp Invoice Share");
+    }
+
+    function sendOfferDirectWhatsApp(offerId) {
+      const off = offerLetters.find(o => o.id === offerId);
+      if (!off) return;
+      off.status = "Sent";
+      const annual = off.monthly * 12;
+
+      const msg =
+        `Congratulations ${off.name}! 🎉\n\n` +
+        `*Digital Whopper* is delighted to offer you the position of *${off.role}* (${off.dept}).\n\n` +
+        `• *Offer Ref:* ${off.id}\n` +
+        `• *Monthly Compensation:* ${formatINR(off.monthly)} (${formatINR(annual)} Annual CTC)\n` +
+        `• *Date of Joining:* ${off.joiningDate}\n` +
+        `• *Location:* ${off.location}\n\n` +
+        `Please reply to confirm your acceptance. Welcome to the team!`;
+
+      renderAllOfferLettersView();
+      launchDirectWhatsApp(off.phone, msg, `${off.name} (${off.role})`, off.id, "Direct WhatsApp Offer Letter");
     }
 
     function showToast(message, type = "success") {
@@ -1437,28 +1711,27 @@
     // ---------- NAVIGATION & MOBILE DRAWER ----------
     const viewMeta = {
       dashboard: { title: "Dashboard Overview", sub: "Welcome back, Digital Whopper • FY 2026-27" },
-      generate: { title: "Generate GST Invoice", sub: "Create tax-compliant invoices with live A4 preview & WhatsApp sharing" },
-      offer: { title: "Offer Letter Generator", sub: "Create formal HR offer letters with instant PDF export & WhatsApp share" },
-      pending: { title: "All Invoices & Pending Dues", sub: "Download PDFs, share on WhatsApp in 1 click, and track payment status" },
+      generate: { title: "Generate GST Invoice", sub: "Create tax-compliant invoices with live A4 preview & direct WhatsApp chat" },
+      offer: { title: "Generate Offer Letter", sub: "Create formal HR offer letters, save to directory & send on WhatsApp" },
+      offers_list: { title: "All Offer Letters", sub: "View all issued offer letters, download PDFs & open direct WhatsApp chat" },
+      pending: { title: "All Invoices & Pending Dues", sub: "Download PDFs, open direct WhatsApp chat & track payment status" },
       clients: { title: "All Clients Directory", sub: "Manage client GSTINs, WhatsApp numbers, and billing history" },
       whatsapp: { title: "WhatsApp Logs & Automation", sub: "Configure Daily Auto-Scheduler rules & WhatsApp Business Alert templates" }
     };
 
     function switchView(viewName) {
-      ["dashboard", "generate", "offer", "pending", "clients", "whatsapp"].forEach(v => {
+      ["dashboard", "generate", "offer", "offers_list", "pending", "clients", "whatsapp"].forEach(v => {
         document.getElementById(`view-${v}`).classList.add("hidden");
       });
       document.getElementById(`view-${viewName}`).classList.remove("hidden");
 
-      // Desktop sidebar active state
       document.querySelectorAll(".nav-item").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.nav === viewName);
       });
 
-      // Mobile bottom bar active state
       document.querySelectorAll(".mobile-tab").forEach(btn => {
         const target = btn.dataset.mnav;
-        const isMoreActive = target === "more" && (viewName === "clients" || viewName === "whatsapp");
+        const isMoreActive = target === "more" && (viewName === "offers_list" || viewName === "clients" || viewName === "whatsapp");
         btn.classList.toggle("active", target === viewName || isMoreActive);
       });
 
@@ -1468,6 +1741,7 @@
       if (viewName === "dashboard") renderDashboard();
       if (viewName === "generate") renderGenerateInvoiceView();
       if (viewName === "offer") onOfferFormChange();
+      if (viewName === "offers_list") renderAllOfferLettersView();
       if (viewName === "pending") renderPendingView();
       if (viewName === "clients") renderClientsView();
       if (viewName === "whatsapp") renderWhatsAppView();
@@ -1564,7 +1838,6 @@
       const overdueList = filteredInvoices.filter(i => i.status === "overdue");
       const overdueSum = overdueList.reduce((acc, i) => acc + i.amount, 0);
 
-      // Update Timeline Badges & KPIs
       document.getElementById("active-timeline-badge").textContent = `Showing: ${timelineLabel}`;
       document.getElementById("kpi-period-tag").textContent = timelineLabel;
       document.getElementById("kpi-total-revenue").textContent = formatINR(totalBilled);
@@ -1576,13 +1849,12 @@
       document.getElementById("kpi-total-invoices").textContent = `${filteredInvoices.length} Invoice${filteredInvoices.length === 1 ? "" : "s"}`;
       document.getElementById("kpi-wa-sent-pill").innerHTML = `<i class="fa-brands fa-whatsapp text-[11px]"></i> ${totalWaRemindersSent} Reminders Sent`;
 
-      // Global badges
       const allUnpaidCount = invoices.filter(i => i.status !== "paid").length;
       document.getElementById("nav-pending-badge").textContent = allUnpaidCount;
+      document.getElementById("nav-offers-badge").textContent = offerLetters.length;
       document.getElementById("nav-clients-badge").textContent = clients.length;
       document.getElementById("mobile-pending-dot").classList.toggle("hidden", allUnpaidCount === 0);
 
-      // 1) Due Soon & Overdue Action Queue Table
       const actionTbody = document.getElementById("dashboard-action-tbody");
       actionTbody.innerHTML = "";
 
@@ -1611,7 +1883,7 @@
                   <i class="fa-solid fa-file-pdf text-rose-500"></i>
                   <span>Download PDF</span>
                 </button>
-                <button onclick="openWaModal('${inv.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-semibold transition" title="1-Click WhatsApp Reminder">
+                <button onclick="sendInvoiceDirectWhatsApp('${inv.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-semibold transition" title="Open Direct WhatsApp Chat">
                   <i class="fa-brands fa-whatsapp text-sm"></i>
                   <span>WhatsApp</span>
                 </button>
@@ -1622,7 +1894,6 @@
         });
       }
 
-      // 2) All Invoices in Selected Timeline Table
       const timelineTbody = document.getElementById("dashboard-timeline-tbody");
       document.getElementById("timeline-table-sub").textContent = `Showing ${filteredInvoices.length} invoice${filteredInvoices.length === 1 ? "" : "s"} for ${timelineLabel}`;
       timelineTbody.innerHTML = "";
@@ -1649,9 +1920,9 @@
                   <i class="fa-solid fa-download text-[11px]"></i>
                   <span>PDF</span>
                 </button>
-                <button onclick="openWaModal('${inv.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold transition">
+                <button onclick="sendInvoiceDirectWhatsApp('${inv.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold transition">
                   <i class="fa-brands fa-whatsapp"></i>
-                  <span>Share</span>
+                  <span>WhatsApp</span>
                 </button>
               </div>
             </td>
@@ -1727,19 +1998,19 @@
       container.innerHTML = "";
       invoiceLineItems.forEach((item, idx) => {
         const row = document.createElement("div");
-        row.className = "grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200";
+        row.className = "grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200 w-full min-w-0";
         row.innerHTML = `
-          <div class="col-span-12 sm:col-span-6">
-            <input type="text" value="${item.desc}" oninput="updateLineItem(${idx}, 'desc', this.value)" placeholder="Service description" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:border-brand-600" />
+          <div class="col-span-12 sm:col-span-6 min-w-0">
+            <input type="text" value="${item.desc}" oninput="updateLineItem(${idx}, 'desc', this.value)" placeholder="Service description" class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:border-brand-600" />
           </div>
-          <div class="col-span-4 sm:col-span-2">
-            <input type="number" min="1" value="${item.qty}" oninput="updateLineItem(${idx}, 'qty', this.value)" placeholder="Qty" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-center font-semibold text-slate-900 focus:outline-none focus:border-brand-600" />
+          <div class="col-span-4 sm:col-span-2 min-w-0">
+            <input type="number" min="1" value="${item.qty}" oninput="updateLineItem(${idx}, 'qty', this.value)" placeholder="Qty" class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-center font-semibold text-slate-900 focus:outline-none focus:border-brand-600" />
           </div>
-          <div class="col-span-6 sm:col-span-3">
-            <input type="number" min="0" value="${item.rate}" oninput="updateLineItem(${idx}, 'rate', this.value)" placeholder="Rate ₹" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-right font-semibold text-slate-900 focus:outline-none focus:border-brand-600" />
+          <div class="col-span-6 sm:col-span-3 min-w-0">
+            <input type="number" min="0" value="${item.rate}" oninput="updateLineItem(${idx}, 'rate', this.value)" placeholder="Rate ₹" class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-right font-semibold text-slate-900 focus:outline-none focus:border-brand-600" />
           </div>
-          <div class="col-span-2 sm:col-span-1 text-right">
-            <button type="button" onclick="removeLineItem(${idx})" class="p-2 text-slate-400 hover:text-rose-600 transition" title="Remove row">
+          <div class="col-span-2 sm:col-span-1 text-right min-w-0">
+            <button type="button" onclick="removeLineItem(${idx})" class="p-1.5 text-slate-400 hover:text-rose-600 transition" title="Remove row">
               <i class="fa-solid fa-trash-can text-xs"></i>
             </button>
           </div>
@@ -1842,16 +2113,7 @@
       document.getElementById("inv-number").value = `INV-2026-${nextNum}`;
 
       if (sendWhatsApp) {
-        totalWaRemindersSent += 1;
-        waLogs.unshift({
-          time: "Just now",
-          clientName: client.name,
-          phone: client.phone,
-          invoiceId: invNo,
-          trigger: "New Invoice + PDF Dispatch",
-          status: "Delivered"
-        });
-        showToast(`Invoice ${invNo} saved & sent to ${client.name} on WhatsApp!`, "whatsapp");
+        sendInvoiceDirectWhatsApp(invNo);
       } else {
         showToast(`Invoice ${invNo} (${formatINR(grandTotal)}) saved!`, "success");
       }
@@ -1859,7 +2121,7 @@
       switchView("pending");
     }
 
-    // ---------- OFFER LETTER GENERATOR LOGIC ----------
+    // ---------- OFFER LETTER GENERATOR & ALL OFFER LETTERS DIRECTORY ----------
     function handleOfferRoleSelect() {
       const roleVal = document.getElementById("off-role-select").value;
       const customWrap = document.getElementById("off-custom-role-wrap");
@@ -1888,7 +2150,7 @@
 
     function onOfferFormChange() {
       const name = document.getElementById("off-name").value.trim() || "Candidate Name";
-      const ref = document.getElementById("off-ref").value.trim() || "DW/HR/2026/084";
+      const ref = document.getElementById("off-ref").value.trim() || "DW/HR/2026/085";
       const roleSel = document.getElementById("off-role-select").value;
       const role = roleSel === "custom"
         ? (document.getElementById("off-custom-role").value.trim() || "Specialist")
@@ -1925,24 +2187,152 @@
       document.getElementById("prev-off-notes").textContent = notes;
     }
 
-    function shareOfferOnWhatsApp() {
+    function saveNewOfferLetter(openWhatsApp) {
       const name = document.getElementById("off-name").value.trim() || "Candidate";
       const phone = document.getElementById("off-phone").value.trim() || "+91 98290 00000";
-      const ref = document.getElementById("off-ref").value.trim() || "DW/HR/2026/084";
+      const email = document.getElementById("off-email").value.trim() || "";
+      const ref = document.getElementById("off-ref").value.trim() || `DW/HR/2026/0${85 + offerLetters.length}`;
       const roleSel = document.getElementById("off-role-select").value;
       const role = roleSel === "custom" ? (document.getElementById("off-custom-role").value.trim() || "Specialist") : roleSel;
+      const dept = document.getElementById("off-dept").value.trim() || "Operations";
+      const monthly = Number(document.getElementById("off-monthly-salary").value) || 0;
+      const empType = document.getElementById("off-emp-type").value;
+      const joiningDate = document.getElementById("off-joining-date").value || "2026-12-01";
+      const location = document.getElementById("off-location").value.trim() || "Malviya Nagar, Jaipur";
+      const probation = document.getElementById("off-probation").value;
+      const notice = document.getElementById("off-notice").value;
+      const notes = document.getElementById("off-notes").value;
 
-      waLogs.unshift({
-        time: "Just now",
-        clientName: `${name} (${role})`,
-        phone: phone,
-        invoiceId: ref,
-        trigger: "HR Offer Letter + PDF Share",
-        status: "Delivered"
+      offerLetters.unshift({
+        id: ref,
+        name,
+        phone,
+        email,
+        role,
+        dept,
+        monthly,
+        empType,
+        joiningDate,
+        location,
+        probation,
+        notice,
+        status: openWhatsApp ? "Sent" : "Draft",
+        notes
       });
 
-      totalWaRemindersSent += 1;
-      showToast(`Offer Letter PDF (${ref}) sent to ${name} on WhatsApp (${phone})!`, "whatsapp");
+      const nextNum = parseInt(ref.split("/").pop() || "85", 10) + 1;
+      document.getElementById("off-ref").value = `DW/HR/2026/0${nextNum}`;
+      document.getElementById("nav-offers-badge").textContent = offerLetters.length;
+
+      if (openWhatsApp) {
+        sendOfferDirectWhatsApp(ref);
+      } else {
+        showToast(`Offer Letter ${ref} for ${name} saved to All Offer Letters!`, "success");
+      }
+
+      switchView("offers_list");
+    }
+
+    function setOfferFilter(filter) {
+      activeOfferFilter = filter;
+      document.querySelectorAll(".ofilter-btn").forEach(btn => {
+        const isActive = btn.dataset.ofilter === filter;
+        btn.className = isActive
+          ? "ofilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white transition"
+          : "ofilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+      });
+      renderAllOfferLettersView();
+    }
+
+    function renderAllOfferLettersView() {
+      document.getElementById("nav-offers-badge").textContent = offerLetters.length;
+      const q = (document.getElementById("offer-search-input")?.value || "").toLowerCase();
+
+      const filtered = offerLetters.filter(off => {
+        const matchesStatus = activeOfferFilter === "all" || off.status === activeOfferFilter;
+        const matchesQuery = !q || off.name.toLowerCase().includes(q) || off.role.toLowerCase().includes(q) || off.phone.toLowerCase().includes(q) || off.id.toLowerCase().includes(q);
+        return matchesStatus && matchesQuery;
+      });
+
+      const tbody = document.getElementById("offers-list-tbody");
+      tbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-sm text-slate-500">No offer letters match your search or filter.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(off => {
+        const annual = off.monthly * 12;
+        const statusBadge = off.status === "Accepted"
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-check text-[10px]"></i>Accepted</span>`
+          : off.status === "Sent"
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-600 border border-brand-200"><i class="fa-brands fa-whatsapp text-[11px] text-emerald-600"></i>Sent</span>`
+          : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">Draft</span>`;
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/80 transition";
+        tr.innerHTML = `
+          <td class="py-4 px-5 font-bold text-brand-600 text-xs whitespace-nowrap">${off.id}</td>
+          <td class="py-4 px-5">
+            <p class="font-semibold text-slate-800">${off.name}</p>
+            <p class="text-xs text-emerald-700 font-medium"><i class="fa-brands fa-whatsapp mr-1"></i>${off.phone}</p>
+          </td>
+          <td class="py-4 px-5">
+            <p class="font-semibold text-slate-800 text-xs">${off.role}</p>
+            <p class="text-[11px] text-slate-400">${off.dept}</p>
+          </td>
+          <td class="py-4 px-5 whitespace-nowrap">
+            <p class="font-bold text-slate-900 text-xs">${formatINR(off.monthly)} / mo</p>
+            <p class="text-[11px] text-slate-400">${formatINR(annual)} CTC</p>
+          </td>
+          <td class="py-4 px-5 text-xs font-medium text-slate-600 whitespace-nowrap">${off.joiningDate}</td>
+          <td class="py-4 px-5 whitespace-nowrap">${statusBadge}</td>
+          <td class="py-4 px-5 text-right whitespace-nowrap">
+            <div class="inline-flex items-center justify-end gap-2">
+              <button onclick="openOfferPreviewModal('${off.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-600 text-slate-700 hover:text-white border border-slate-200 text-xs font-semibold transition" title="View & Download Offer Letter PDF">
+                <i class="fa-solid fa-file-pdf text-rose-500"></i>
+                <span>View PDF</span>
+              </button>
+              <button onclick="sendOfferDirectWhatsApp('${off.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-semibold transition" title="Open WhatsApp Chat to ${off.phone}">
+                <i class="fa-brands fa-whatsapp text-sm"></i>
+                <span>WhatsApp</span>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openOfferPreviewModal(offerId) {
+      const off = offerLetters.find(o => o.id === offerId);
+      if (!off) return;
+      const annual = off.monthly * 12;
+
+      document.getElementById("offer-modal-title").textContent = `OfferLetter_${off.name.replace(/\s+/g, "")}.pdf`;
+      document.getElementById("mo-ref").textContent = off.id;
+      document.getElementById("mo-name").textContent = off.name;
+      document.getElementById("mo-phone").textContent = off.phone;
+      document.getElementById("mo-role").textContent = off.role;
+      document.getElementById("mo-dept").textContent = off.dept;
+      document.getElementById("mo-joining").textContent = off.joiningDate;
+      document.getElementById("mo-ctc").textContent = `${formatINR(off.monthly)} / mo (${formatINR(annual)} CTC)`;
+      document.getElementById("mo-location").textContent = off.location;
+      document.getElementById("mo-type").textContent = off.empType;
+      document.getElementById("mo-notes").textContent = off.notes;
+      document.getElementById("mo-sign").textContent = off.name;
+      document.getElementById("offer-modal-wa-btn").onclick = () => sendOfferDirectWhatsApp(off.id);
+
+      const modal = document.getElementById("offer-preview-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeOfferPreviewModal() {
+      const modal = document.getElementById("offer-preview-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
 
     // ---------- ALL INVOICES & PENDING PAYMENTS VIEW ----------
@@ -2002,9 +2392,9 @@
                 <i class="fa-solid fa-file-pdf text-rose-500"></i>
                 <span>PDF</span>
               </button>
-              <button onclick="openWaModal('${inv.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-semibold transition" title="1-Click WhatsApp Share">
+              <button onclick="sendInvoiceDirectWhatsApp('${inv.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-semibold transition" title="Open Direct WhatsApp Chat">
                 <i class="fa-brands fa-whatsapp"></i>
-                <span>Share</span>
+                <span>WhatsApp</span>
               </button>
               ${!isPaid ? `
                 <button onclick="markInvoicePaid('${inv.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-600 text-brand-600 hover:text-white border border-brand-200 hover:border-brand-600 text-xs font-semibold transition">
@@ -2270,6 +2660,7 @@
       renderDashboard();
       renderGenerateInvoiceView();
       onOfferFormChange();
+      renderAllOfferLettersView();
     });
   </script>
 </body>
