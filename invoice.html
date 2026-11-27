@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>InvoiceFlow Pro — Smart Invoicing & WhatsApp Payment CRM</title>
+  <title>InvoiceFlow Pro — Agency Billing, Offer Letter & WhatsApp CRM</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <!-- Font Awesome for crisp UI icons -->
+  <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <script>
@@ -35,6 +35,7 @@
           boxShadow: {
             'card': '0 4px 20px -2px rgba(15, 41, 82, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04)',
             'card-hover': '0 10px 28px -4px rgba(15, 41, 82, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05)',
+            'bottom-nav': '0 -4px 20px -2px rgba(15, 23, 42, 0.08)',
           }
         }
       }
@@ -42,7 +43,6 @@
   </script>
 
   <style>
-    /* Custom scrollbar & subtle utility transitions */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -55,9 +55,16 @@
       font-weight: 600;
     }
 
-    .wa-bubble-tail {
-      position: relative;
+    .mobile-tab.active {
+      color: #0f2952;
+      font-weight: 700;
     }
+    .mobile-tab.active .tab-icon-wrap {
+      background-color: #f1f5fb;
+      color: #0f2952;
+    }
+
+    .wa-bubble-tail { position: relative; }
     .wa-bubble-tail::before {
       content: "";
       position: absolute;
@@ -69,16 +76,40 @@
       border-left: 10px solid transparent;
     }
 
+    /* Hide desktop sidebar at <= 900px and show mobile bottom navigation */
+    @media (max-width: 900px) {
+      #desktop-sidebar { display: none !important; }
+      #mobile-bottom-nav { display: flex !important; }
+      #main-content-wrap { padding-bottom: 84px !important; }
+    }
+    @media (min-width: 901px) {
+      #desktop-sidebar { display: flex !important; }
+      #mobile-bottom-nav { display: none !important; }
+    }
+
+    /* Clean Print Styles for Invoice & Offer Letter */
     @media print {
       body * { visibility: hidden; }
-      #a4-invoice-preview, #a4-invoice-preview * { visibility: visible; }
-      #a4-invoice-preview {
+      body.print-invoice #a4-invoice-preview,
+      body.print-invoice #a4-invoice-preview *,
+      body.print-offer #a4-offer-preview,
+      body.print-offer #a4-offer-preview *,
+      body.print-modal-inv #pdf-modal-sheet,
+      body.print-modal-inv #pdf-modal-sheet * {
+        visibility: visible;
+      }
+      body.print-invoice #a4-invoice-preview,
+      body.print-offer #a4-offer-preview,
+      body.print-modal-inv #pdf-modal-sheet {
         position: fixed;
         left: 0;
         top: 0;
         width: 100%;
+        margin: 0;
+        padding: 24px;
         box-shadow: none !important;
         border: none !important;
+        background: #ffffff !important;
       }
     }
   </style>
@@ -86,34 +117,26 @@
 <body class="bg-[#f8fafc] text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white">
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-  <!-- Mobile Sidebar Backdrop -->
-  <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+  <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-4 sm:right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-2 sm:px-0"></div>
 
   <div class="min-h-screen flex">
-    <!-- ==================== LEFT SIDEBAR ==================== -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-68 bg-white border-r border-slate-200 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0" style="width: 268px;">
+    <!-- ==================== DESKTOP LEFT SIDEBAR (>900px) ==================== -->
+    <aside id="desktop-sidebar" class="sticky top-0 left-0 z-30 h-screen bg-white border-r border-slate-200 flex-col justify-between shrink-0" style="width: 268px;">
       <div>
         <!-- Brand Header -->
-        <div class="h-18 px-6 py-5 flex items-center justify-between border-b border-slate-200/80">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-500 text-white flex items-center justify-center shadow-md shadow-brand-600/20">
-              <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
-            </div>
-            <div>
-              <h1 class="font-display font-bold text-slate-900 text-lg leading-tight tracking-tight">InvoiceFlow<span class="text-brand-600">.pro</span></h1>
-              <p class="text-[11px] font-medium text-slate-400 tracking-wide uppercase">Agency Billing CMS</p>
-            </div>
+        <div class="px-6 py-5 flex items-center gap-3 border-b border-slate-200/80">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-500 text-white flex items-center justify-center shadow-md shadow-brand-600/20">
+            <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
           </div>
-          <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-slate-600 p-1">
-            <i class="fa-solid fa-xmark text-lg"></i>
-          </button>
+          <div>
+            <h1 class="font-display font-bold text-slate-900 text-lg leading-tight tracking-tight">InvoiceFlow<span class="text-brand-600">.pro</span></h1>
+            <p class="text-[11px] font-medium text-slate-400 tracking-wide uppercase">Digital Whopper CMS</p>
+          </div>
         </div>
 
         <!-- Navigation Menu -->
         <div class="px-3 py-5">
-          <p class="px-3 mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Main Menu</p>
+          <p class="px-3 mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Main Workspace</p>
           <nav class="space-y-1">
             <button onclick="switchView('dashboard')" data-nav="dashboard" class="nav-item active w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
               <span class="flex items-center gap-3">
@@ -124,16 +147,24 @@
 
             <button onclick="switchView('generate')" data-nav="generate" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
               <span class="flex items-center gap-3">
-                <i class="fa-solid fa-plus-circle w-4 text-center"></i>
+                <i class="fa-solid fa-file-circle-plus w-4 text-center"></i>
                 <span>Generate Invoice</span>
               </span>
               <span class="text-[10px] font-bold bg-brand-50 text-brand-600 px-2 py-0.5 rounded-full">GST</span>
             </button>
 
+            <button onclick="switchView('offer')" data-nav="offer" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
+              <span class="flex items-center gap-3">
+                <i class="fa-solid fa-award w-4 text-center"></i>
+                <span>Offer Letter</span>
+              </span>
+              <span class="text-[10px] font-bold bg-indigo-50 text-brand-600 px-2 py-0.5 rounded-full">HR</span>
+            </button>
+
             <button onclick="switchView('pending')" data-nav="pending" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-l-xl text-sm text-slate-600 hover:bg-slate-50 transition-all">
               <span class="flex items-center gap-3">
-                <i class="fa-solid fa-clock-rotate-left w-4 text-center"></i>
-                <span>Pending Payments</span>
+                <i class="fa-solid fa-file-invoice w-4 text-center"></i>
+                <span>All Invoices & Dues</span>
               </span>
               <span id="nav-pending-badge" class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">5</span>
             </button>
@@ -151,13 +182,13 @@
                 <i class="fa-brands fa-whatsapp w-4 text-center text-emerald-600 text-base"></i>
                 <span>WhatsApp Logs & Auto</span>
               </span>
-              <span id="cron-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Scheduler Active"></span>
+              <span id="cron-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Auto-Scheduler Active"></span>
             </button>
           </nav>
         </div>
       </div>
 
-      <!-- Bottom Status Card (Business-Friendly Labels) -->
+      <!-- Bottom Status Card -->
       <div class="p-4 m-3 rounded-2xl bg-gradient-to-br from-brand-50 to-slate-100/80 border border-brand-200/80">
         <div class="flex items-center gap-2.5 mb-2">
           <span class="w-7 h-7 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs">
@@ -169,48 +200,55 @@
           </div>
         </div>
         <p class="text-[11px] text-slate-600 leading-relaxed mb-3">
-          Daily Auto-Scheduler sends polite payment reminders before due dates.
+          Daily Auto-Scheduler sends polite payment reminders & PDFs automatically.
         </p>
         <button onclick="switchView('whatsapp')" class="w-full py-1.5 px-3 bg-white hover:bg-brand-600 hover:text-white text-brand-600 border border-brand-200 rounded-xl text-xs font-semibold transition-colors shadow-2xs">
-          Manage Reminders
+          Manage Automation
         </button>
       </div>
     </aside>
 
     <!-- ==================== MAIN CONTENT AREA ==================== -->
-    <div class="flex-1 flex flex-col min-w-0">
+    <div id="main-content-wrap" class="flex-1 flex flex-col min-w-0">
       <!-- Top Header Bar -->
-      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
-            <i class="fa-solid fa-bars"></i>
-          </button>
-          <div>
-            <h2 id="page-title" class="font-display font-bold text-slate-900 text-lg sm:text-xl">Dashboard Overview</h2>
-            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Welcome back, NexGen Digital Solutions • FY 2026-27</p>
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Mobile Brand Mark -->
+          <div class="flex min-[901px]:hidden w-9 h-9 rounded-xl bg-brand-600 text-white items-center justify-center shrink-0 shadow-xs">
+            <i class="fa-solid fa-file-invoice-dollar text-sm"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 id="page-title" class="font-display font-bold text-slate-900 text-base sm:text-xl truncate">Dashboard Overview</h2>
+            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block truncate">Welcome back, Digital Whopper • FY 2026-27</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
           <!-- Scheduler Status Pill -->
           <div onclick="switchView('whatsapp')" class="cursor-pointer hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium hover:bg-emerald-100 transition">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="header-cron-label">Daily Auto-Scheduler: ON (9:00 AM)</span>
+            <span id="header-cron-label">Auto-Reminder: ON (9:00 AM)</span>
           </div>
 
+          <!-- Quick Offer Letter CTA -->
+          <button onclick="switchView('offer')" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-600 text-xs font-semibold transition-all">
+            <i class="fa-solid fa-award"></i>
+            <span>Offer Letter</span>
+          </button>
+
           <!-- Quick New Invoice CTA -->
-          <button onclick="switchView('generate')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-brand-600/20 transition-all active:scale-[0.98]">
+          <button onclick="switchView('generate')" class="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-brand-600/20 transition-all active:scale-[0.98]">
             <i class="fa-solid fa-plus"></i>
             <span>New Invoice</span>
           </button>
 
           <!-- Agency Profile -->
-          <div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+          <div class="hidden sm:flex items-center gap-2.5 pl-2 border-l border-slate-200">
             <div class="w-9 h-9 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center">
-              ND
+              DW
             </div>
             <div class="hidden xl:block text-left">
-              <p class="text-xs font-semibold text-slate-800 leading-none">NexGen Agency</p>
+              <p class="text-xs font-semibold text-slate-800 leading-none">Digital Whopper</p>
               <p class="text-[11px] text-slate-400 mt-0.5">Admin Owner</p>
             </div>
           </div>
@@ -221,35 +259,76 @@
       <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
 
         <!-- ============================================================
-             VIEW 1: DASHBOARD OVERVIEW (CLEAN HOME SCREEN WITHOUT CHART)
+             VIEW 1: DASHBOARD OVERVIEW (WITH TIMELINE & DATE FILTER BAR)
              ============================================================ -->
         <section id="view-dashboard" class="space-y-6">
-          <!-- 4 KPI Cards -->
+
+          <!-- Interactive Timeline & Date Range Filter Bar -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-calendar-days text-brand-600 text-xs"></i>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Sales & Invoice Timeline Filter</span>
+                <span id="active-timeline-badge" class="text-[11px] font-semibold bg-brand-50 text-brand-600 border border-brand-200/80 px-2.5 py-0.5 rounded-full">Showing: All Time</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="applyTimelinePreset('all')" data-tpreset="all" class="tpreset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white transition">
+                  All Time
+                </button>
+                <button onclick="applyTimelinePreset('this_month')" data-tpreset="this_month" class="tpreset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                  This Month (Nov 2026)
+                </button>
+                <button onclick="applyTimelinePreset('last_month')" data-tpreset="last_month" class="tpreset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                  Last Month (Oct 2026)
+                </button>
+                <button onclick="applyTimelinePreset('last_7_days')" data-tpreset="last_7_days" class="tpreset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                  Last 7 Days
+                </button>
+              </div>
+            </div>
+
+            <!-- Custom Date Range Pickers -->
+            <div class="flex flex-wrap items-end gap-2.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">From Date</label>
+                <input id="filter-from-date" type="date" onchange="applyCustomDateRange()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-brand-600 [color-scheme:light]" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">To Date</label>
+                <input id="filter-to-date" type="date" onchange="applyCustomDateRange()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-brand-600 [color-scheme:light]" />
+              </div>
+              <button onclick="applyTimelinePreset('all')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                <i class="fa-solid fa-rotate-left mr-1 text-slate-400"></i> Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards (Dynamically Recalculated by Timeline Filter) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-            <!-- Card 1 -->
+            <!-- Card 1: Total Billed / Sales -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:shadow-card-hover transition-all">
               <div class="flex items-start justify-between">
                 <div>
-                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Revenue (Collected)</p>
-                  <h3 id="kpi-total-revenue" class="font-display font-extrabold text-2xl text-slate-900 mt-1.5">₹14,85,400</h3>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Billed / Sales</p>
+                  <h3 id="kpi-total-revenue" class="font-display font-extrabold text-2xl text-slate-900 mt-1.5">₹6,45,000</h3>
                 </div>
                 <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-lg">
                   <i class="fa-solid fa-indian-rupee-sign"></i>
                 </div>
               </div>
-              <div class="mt-4 flex items-center gap-2 text-xs">
-                <span class="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                  <i class="fa-solid fa-arrow-trend-up text-[10px]"></i> +18.4%
+              <div class="mt-4 flex items-center justify-between text-xs">
+                <span id="kpi-collected-sub" class="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                  Collected: ₹3,20,500
                 </span>
-                <span class="text-slate-400">vs last month</span>
+                <span id="kpi-period-tag" class="text-slate-400">All Time</span>
               </div>
             </div>
 
-            <!-- Card 2 -->
+            <!-- Card 2: Pending Receivables -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:shadow-card-hover transition-all">
               <div class="flex items-start justify-between">
                 <div>
-                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pending Payments</p>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pending Receivables</p>
                   <h3 id="kpi-pending-amount" class="font-display font-extrabold text-2xl text-slate-900 mt-1.5">₹3,24,500</h3>
                 </div>
                 <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
@@ -262,51 +341,50 @@
               </div>
             </div>
 
-            <!-- Card 3 -->
+            <!-- Card 3: Overdue Amount -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:shadow-card-hover transition-all">
               <div class="flex items-start justify-between">
                 <div>
-                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Overdue Invoices</p>
-                  <h3 id="kpi-overdue-count" class="font-display font-extrabold text-2xl text-rose-600 mt-1.5">2 Invoices</h3>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Overdue Amount</p>
+                  <h3 id="kpi-overdue-amount" class="font-display font-extrabold text-2xl text-rose-600 mt-1.5">₹1,94,700</h3>
                 </div>
                 <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
                   <i class="fa-solid fa-circle-exclamation"></i>
                 </div>
               </div>
               <div class="mt-4 flex items-center gap-2 text-xs">
-                <span class="inline-flex items-center gap-1 font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
-                  Action Needed
+                <span id="kpi-overdue-badge" class="inline-flex items-center gap-1 font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
+                  2 Overdue Invoices
                 </span>
-                <span class="text-slate-400">Immediate WhatsApp follow-up</span>
+                <span class="text-slate-400">Needs follow-up</span>
               </div>
             </div>
 
-            <!-- Card 4 -->
+            <!-- Card 4: Total Invoices in Period -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:shadow-card-hover transition-all">
               <div class="flex items-start justify-between">
                 <div>
-                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">WhatsApp Reminders Sent</p>
-                  <h3 id="kpi-wa-sent" class="font-display font-extrabold text-2xl text-slate-900 mt-1.5">48</h3>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Invoices</p>
+                  <h3 id="kpi-total-invoices" class="font-display font-extrabold text-2xl text-slate-900 mt-1.5">8 Invoices</h3>
                 </div>
                 <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
-                  <i class="fa-brands fa-whatsapp"></i>
+                  <i class="fa-solid fa-file-invoice"></i>
                 </div>
               </div>
               <div class="mt-4 flex items-center gap-2 text-xs">
-                <span class="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                  <i class="fa-solid fa-check-double text-[10px]"></i> 94% Read Rate
+                <span id="kpi-wa-sent-pill" class="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                  <i class="fa-brands fa-whatsapp text-[11px]"></i> 48 Reminders Sent
                 </span>
-                <span class="text-slate-400">This month</span>
               </div>
             </div>
           </div>
 
-          <!-- Due Soon & Overdue Action Queue Table -->
+          <!-- Due Soon & Overdue Action Queue Table (With Download PDF & 1-Click WhatsApp Share) -->
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
             <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="font-display font-bold text-slate-900 text-base">Due Soon & Overdue Action Queue</h3>
-                <p class="text-xs text-slate-500">Send instant 1-click WhatsApp reminders directly from dashboard</p>
+                <p class="text-xs text-slate-500">Download printable PDF or send instant 1-click WhatsApp payment reminders</p>
               </div>
               <div class="flex flex-wrap items-center gap-2.5">
                 <button onclick="runBulkDemoReminders()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-2xs transition">
@@ -314,7 +392,7 @@
                   <span>Send All Scheduled Reminders</span>
                 </button>
                 <button onclick="switchView('pending')" class="text-xs font-semibold text-brand-600 hover:bg-brand-50 border border-brand-200 px-3.5 py-2 rounded-xl transition">
-                  View All Pending Payments →
+                  View All Invoices →
                 </button>
               </div>
             </div>
@@ -325,10 +403,10 @@
                   <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
                     <th class="py-3.5 px-5">Invoice #</th>
                     <th class="py-3.5 px-5">Client & WhatsApp</th>
-                    <th class="py-3.5 px-5">Due Date</th>
+                    <th class="py-3.5 px-5">Invoice / Due Date</th>
                     <th class="py-3.5 px-5">Amount (Incl. GST)</th>
                     <th class="py-3.5 px-5">Status</th>
-                    <th class="py-3.5 px-5 text-right">1-Click Action</th>
+                    <th class="py-3.5 px-5 text-right">PDF & WhatsApp Actions</th>
                   </tr>
                 </thead>
                 <tbody id="dashboard-action-tbody" class="divide-y divide-slate-100 text-sm">
@@ -338,19 +416,33 @@
             </div>
           </div>
 
-          <!-- Recent Invoice Activity Card -->
+          <!-- Filtered Invoices Summary Table on Home -->
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
             <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 class="font-display font-bold text-slate-900 text-base">Recent Invoice Activity</h3>
-                <p class="text-xs text-slate-500">Latest billing updates, WhatsApp alerts, and settled payments</p>
+                <h3 class="font-display font-bold text-slate-900 text-base">Invoices in Selected Timeline</h3>
+                <p id="timeline-table-sub" class="text-xs text-slate-500">Showing all generated invoices with instant PDF download & WhatsApp sharing</p>
               </div>
               <button onclick="switchView('whatsapp')" class="text-xs font-semibold text-slate-600 hover:text-brand-600 transition">
-                View Full Delivery Log →
+                View WhatsApp Delivery Log →
               </button>
             </div>
-            <div id="recent-activity-list" class="divide-y divide-slate-100">
-              <!-- Populated dynamically via JS -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
+                    <th class="py-3.5 px-5">Invoice #</th>
+                    <th class="py-3.5 px-5">Client</th>
+                    <th class="py-3.5 px-5">Billed Date</th>
+                    <th class="py-3.5 px-5">Amount</th>
+                    <th class="py-3.5 px-5">Status</th>
+                    <th class="py-3.5 px-5 text-right">Quick Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-timeline-tbody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated dynamically via JS -->
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -428,7 +520,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200/80">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1.5">Payment Terms / Notes</label>
-                  <textarea id="inv-notes" rows="2" oninput="onInvoiceFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">Bank Transfer / UPI to NexGen Digital Solutions. Please quote Invoice # in remarks.</textarea>
+                  <textarea id="inv-notes" rows="2" oninput="onInvoiceFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">Bank Transfer / UPI to Digital Whopper. Please quote Invoice # in remarks.</textarea>
                 </div>
                 <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-3.5 flex flex-col justify-between">
                   <div class="flex items-center justify-between">
@@ -445,9 +537,9 @@
 
               <!-- Action Buttons -->
               <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
-                <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                <button type="button" onclick="printSection('print-invoice')" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
                   <i class="fa-solid fa-file-pdf text-rose-500"></i>
-                  <span>Print / Download PDF</span>
+                  <span>Download PDF</span>
                 </button>
                 <button type="button" onclick="saveNewInvoice(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
                   <i class="fa-brands fa-whatsapp"></i>
@@ -463,7 +555,7 @@
             <!-- Right Live A4 Invoice Preview (5 cols — Crisp White Paper Sheet) -->
             <div class="xl:col-span-5 bg-slate-100/90 p-3 sm:p-4 rounded-2xl border border-slate-200">
               <div class="flex items-center justify-between px-1 pb-2.5 text-[11px] text-slate-500 font-medium">
-                <span><i class="fa-solid fa-file-lines mr-1.5 text-brand-600"></i>Printable A4 Document Sheet</span>
+                <span><i class="fa-solid fa-file-lines mr-1.5 text-brand-600"></i>Printable A4 Tax Invoice</span>
                 <span>100% Scale</span>
               </div>
               <div id="a4-invoice-preview" class="bg-white rounded-xl border border-slate-200/90 shadow-lg p-6 sm:p-7 text-slate-800">
@@ -471,12 +563,12 @@
                 <div class="flex justify-between items-start border-b border-slate-200 pb-5">
                   <div>
                     <div class="flex items-center gap-2">
-                      <div class="w-7 h-7 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs font-bold">N</div>
-                      <span class="font-display font-extrabold text-base text-slate-900">NexGen Digital Solutions</span>
+                      <div class="w-7 h-7 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs font-bold">DW</div>
+                      <span class="font-display font-extrabold text-base text-slate-900">Digital Whopper</span>
                     </div>
                     <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
                       402, Sapphire Corporate Park, Malviya Nagar<br>
-                      Jaipur, Rajasthan 302017 • GSTIN: 08AABCN4921K1Z5
+                      Jaipur, Rajasthan 302017 • GSTIN: 08AABCD4921K1Z5
                     </p>
                   </div>
                   <div class="text-right">
@@ -499,7 +591,7 @@
                   </div>
                   <div class="text-right">
                     <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Place of Supply</p>
-                    <p class="text-xs font-medium text-slate-700 mt-0.5">India (INR ₹)</p>
+                    <p class="text-xs font-medium text-slate-700 mt-0.5">Rajasthan (08) • INR ₹</p>
                   </div>
                 </div>
 
@@ -543,7 +635,7 @@
                 <!-- Footer Notes & UPI QR Mock -->
                 <div class="mt-5 pt-4 border-t border-dashed border-slate-200 flex items-center justify-between gap-3">
                   <p id="prev-notes" class="text-[10px] text-slate-500 leading-relaxed flex-1">
-                    Bank Transfer / UPI to NexGen Digital Solutions.
+                    Bank Transfer / UPI to Digital Whopper.
                   </p>
                   <div class="shrink-0 text-center bg-slate-50 border border-slate-200 rounded-lg p-2">
                     <i class="fa-solid fa-qrcode text-2xl text-slate-700"></i>
@@ -556,11 +648,247 @@
         </section>
 
         <!-- ============================================================
-             VIEW 3: PENDING & OVERDUE PAYMENTS
+             VIEW 3: OFFER LETTER GENERATOR (NEW DEDICATED SECTION)
+             ============================================================ -->
+        <section id="view-offer" class="hidden space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <!-- Left Offer Letter Form (6 cols) -->
+            <div class="xl:col-span-6 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-card space-y-5">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div>
+                  <h3 class="font-display font-bold text-slate-900 text-lg">Create Employee Offer Letter</h3>
+                  <p class="text-xs text-slate-500">Generate formal HR offer letters with instant PDF export & WhatsApp dispatch</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-brand-50 text-brand-600 text-xs font-bold border border-brand-200/70">HR Letterhead</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Candidate Full Name *</label>
+                  <input id="off-name" type="text" value="Aarav Sharma" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Reference / Offer ID</label>
+                  <input id="off-ref" type="text" value="DW/HR/2026/084" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">WhatsApp Mobile Number *</label>
+                  <input id="off-phone" type="text" value="+91 98294 51208" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Candidate Email</label>
+                  <input id="off-email" type="email" value="aarav.sharma@gmail.com" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Designation / Job Role *</label>
+                  <select id="off-role-select" onchange="handleOfferRoleSelect()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]">
+                    <option value="Senior Video Editor" selected>Senior Video Editor</option>
+                    <option value="Performance Marketer">Performance Marketer</option>
+                    <option value="Full-Stack Web Developer">Full-Stack Web Developer</option>
+                    <option value="Social Media & Content Strategist">Social Media & Content Strategist</option>
+                    <option value="HR & Client Success Manager">HR & Client Success Manager</option>
+                    <option value="Video Editor Intern">Video Editor Intern</option>
+                    <option value="custom">Custom Role (Type Below)...</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Department</label>
+                  <input id="off-dept" type="text" value="Creative & Post-Production" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                </div>
+
+                <div id="off-custom-role-wrap" class="hidden sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Custom Job Role Title</label>
+                  <input id="off-custom-role" type="text" placeholder="e.g., Motion Graphics Designer" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Monthly In-Hand / Gross Salary (₹) *</label>
+                  <input id="off-monthly-salary" type="number" min="0" value="45000" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Employment Type</label>
+                  <select id="off-emp-type" onchange="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]">
+                    <option value="Full-Time (On-Site)" selected>Full-Time (On-Site)</option>
+                    <option value="Full-Time (Hybrid)">Full-Time (Hybrid)</option>
+                    <option value="Paid Internship (3 Months)">Paid Internship (3 Months)</option>
+                    <option value="Retainer / Contract">Retainer / Contract</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Date of Joining *</label>
+                  <input id="off-joining-date" type="date" value="2026-12-01" onchange="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Work Location</label>
+                  <input id="off-location" type="text" value="Malviya Nagar, Jaipur" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Probation Period</label>
+                  <select id="off-probation" onchange="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]">
+                    <option value="3 Months" selected>3 Months</option>
+                    <option value="6 Months">6 Months</option>
+                    <option value="1 Month">1 Month</option>
+                    <option value="Not Applicable">Not Applicable</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Notice Period</label>
+                  <select id="off-notice" onchange="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600 [color-scheme:light]">
+                    <option value="30 Days" selected>30 Days</option>
+                    <option value="45 Days">45 Days</option>
+                    <option value="15 Days">15 Days</option>
+                  </select>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Additional Perks / Special Clauses</label>
+                  <textarea id="off-notes" rows="2" oninput="onOfferFormChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">Includes performance-linked quarterly bonuses, 5-day work week (Mon–Fri), and Mac workstation provided at office.</textarea>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                <button type="button" onclick="printSection('print-offer')" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                  <i class="fa-solid fa-file-pdf text-rose-500"></i>
+                  <span>Download / Print PDF</span>
+                </button>
+                <button type="button" onclick="shareOfferOnWhatsApp()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                  <i class="fa-brands fa-whatsapp text-base"></i>
+                  <span>1-Click Share on WhatsApp</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Live A4 Offer Letter Preview (6 cols — Crisp White Formal Letterhead) -->
+            <div class="xl:col-span-6 bg-slate-100/90 p-3 sm:p-4 rounded-2xl border border-slate-200">
+              <div class="flex items-center justify-between px-1 pb-2.5 text-[11px] text-slate-500 font-medium">
+                <span><i class="fa-solid fa-award mr-1.5 text-brand-600"></i>Printable Formal Offer Letter</span>
+                <span>A4 Letterhead</span>
+              </div>
+
+              <div id="a4-offer-preview" class="bg-white rounded-xl border border-slate-200/90 shadow-lg p-6 sm:p-8 text-slate-800 space-y-5">
+                <!-- Company Letterhead -->
+                <div class="flex flex-wrap justify-between items-start gap-3 border-b-2 border-brand-600 pb-4">
+                  <div>
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs font-extrabold">DW</div>
+                      <div>
+                        <span class="font-display font-extrabold text-base text-slate-900 block leading-none">Digital Whopper</span>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-brand-600">Creative & Growth Marketing Agency</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="text-right text-[11px] text-slate-500">
+                    <p class="font-bold text-slate-800">Ref: <span id="prev-off-ref">DW/HR/2026/084</span></p>
+                    <p>Date: 27 Nov 2026</p>
+                    <p>Malviya Nagar, Jaipur</p>
+                  </div>
+                </div>
+
+                <!-- Letter Title -->
+                <div class="text-center">
+                  <span class="inline-block px-3 py-1 rounded-md bg-brand-50 text-brand-600 font-display font-extrabold text-xs tracking-widest uppercase">LETTER OF EMPLOYMENT OFFER</span>
+                </div>
+
+                <!-- Salutation & Body -->
+                <div class="space-y-3 text-xs leading-relaxed text-slate-700">
+                  <p>Dear <strong id="prev-off-name" class="text-slate-900">Aarav Sharma</strong>,</p>
+                  <p>
+                    Following our recent discussions, <strong class="text-slate-900">Digital Whopper</strong> is delighted to extend an offer of employment for the position of <strong id="prev-off-role" class="text-brand-600">Senior Video Editor</strong> in our <strong id="prev-off-dept" class="text-slate-900">Creative & Post-Production</strong> department.
+                  </p>
+                </div>
+
+                <!-- Key Employment Terms Grid -->
+                <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <p class="text-[10px] font-bold uppercase text-slate-400">Joining Date</p>
+                    <p id="prev-off-joining" class="font-bold text-slate-900 mt-0.5">2026-12-01</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] font-bold uppercase text-slate-400">Employment Type</p>
+                    <p id="prev-off-type" class="font-bold text-slate-900 mt-0.5">Full-Time (On-Site)</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] font-bold uppercase text-slate-400">Work Location</p>
+                    <p id="prev-off-location" class="font-semibold text-slate-800 mt-0.5">Malviya Nagar, Jaipur</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] font-bold uppercase text-slate-400">Probation / Notice</p>
+                    <p id="prev-off-prob-notice" class="font-semibold text-slate-800 mt-0.5">3 Months / 30 Days</p>
+                  </div>
+                </div>
+
+                <!-- Compensation Breakdown Table -->
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Compensation Structure (INR)</p>
+                  <table class="w-full text-left text-xs border border-slate-200 rounded-lg overflow-hidden">
+                    <thead>
+                      <tr class="bg-brand-50 text-brand-600 font-bold text-[11px]">
+                        <th class="py-2 px-3">Salary Component</th>
+                        <th class="py-2 px-3 text-right">Monthly</th>
+                        <th class="py-2 px-3 text-right">Annual CTC</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      <tr>
+                        <td class="py-2 px-3 text-slate-700">Basic & Performance Pay</td>
+                        <td id="prev-off-basic-m" class="py-2 px-3 text-right font-medium">₹31,500</td>
+                        <td id="prev-off-basic-y" class="py-2 px-3 text-right font-medium">₹3,78,000</td>
+                      </tr>
+                      <tr>
+                        <td class="py-2 px-3 text-slate-700">HRA & Special Allowances</td>
+                        <td id="prev-off-hra-m" class="py-2 px-3 text-right font-medium">₹13,500</td>
+                        <td id="prev-off-hra-y" class="py-2 px-3 text-right font-medium">₹1,62,000</td>
+                      </tr>
+                      <tr class="bg-slate-50 font-extrabold text-brand-600">
+                        <td class="py-2.5 px-3">Total Gross Compensation</td>
+                        <td id="prev-off-total-m" class="py-2.5 px-3 text-right">₹45,000</td>
+                        <td id="prev-off-total-y" class="py-2.5 px-3 text-right">₹5,40,000</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Special Perks & Terms -->
+                <div class="text-[11px] text-slate-600 leading-relaxed bg-slate-50/70 p-3 rounded-lg border border-slate-200/70">
+                  <strong class="text-slate-800">Additional Terms:</strong>
+                  <span id="prev-off-notes">Includes performance-linked quarterly bonuses, 5-day work week (Mon–Fri), and Mac workstation provided at office.</span>
+                </div>
+
+                <!-- Signatories -->
+                <div class="pt-4 border-t border-slate-200 flex items-end justify-between text-xs">
+                  <div>
+                    <p class="font-display font-bold text-brand-600 text-sm italic">Authorized Signatory</p>
+                    <p class="font-bold text-slate-900 mt-1">Founder & Managing Director</p>
+                    <p class="text-[11px] text-slate-500">Digital Whopper, Jaipur</p>
+                  </div>
+                  <div class="text-right">
+                    <div class="w-32 border-b border-slate-400 mb-1 ml-auto"></div>
+                    <p class="font-semibold text-slate-700">Candidate Acceptance</p>
+                    <p id="prev-off-sign-name" class="text-[11px] text-slate-400">Aarav Sharma</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             VIEW 4: ALL INVOICES & PENDING PAYMENTS (WITH PDF + WHATSAPP)
              ============================================================ -->
         <section id="view-pending" class="hidden space-y-6">
-          <!-- Filter Bar & Summary -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-card flex flex-wrap items-center justify-between gap-4">
+          <!-- Filter Bar & Search -->
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="setPendingFilter('all')" data-pfilter="all" class="pfilter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white transition">
                 All Invoices
@@ -579,13 +907,19 @@
               </button>
             </div>
 
-            <div class="flex items-center gap-3 text-xs">
-              <span class="text-slate-500">Total Unpaid Balance:</span>
-              <span id="pending-view-total" class="font-display font-extrabold text-base text-brand-600">₹3,24,500</span>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="relative min-w-[210px] flex-1 sm:flex-initial">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input id="invoice-search-input" type="text" oninput="renderPendingView()" placeholder="Search invoice # or client..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand-600" />
+              </div>
+              <div class="text-xs bg-brand-50 border border-brand-200/80 px-3.5 py-2 rounded-xl">
+                <span class="text-slate-500">Unpaid:</span>
+                <span id="pending-view-total" class="font-display font-extrabold text-sm text-brand-600 ml-1">₹3,24,500</span>
+              </div>
             </div>
           </div>
 
-          <!-- Payments Management Table -->
+          <!-- All Invoices Management Table -->
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
@@ -595,9 +929,9 @@
                     <th class="py-3.5 px-5">Client & Phone</th>
                     <th class="py-3.5 px-5">Amount (₹)</th>
                     <th class="py-3.5 px-5">Due Date</th>
-                    <th class="py-3.5 px-5">Timeline Status</th>
+                    <th class="py-3.5 px-5">Status</th>
                     <th class="py-3.5 px-5 text-center">Auto-Alert</th>
-                    <th class="py-3.5 px-5 text-right">Quick Actions</th>
+                    <th class="py-3.5 px-5 text-right">PDF, WhatsApp & Status</th>
                   </tr>
                 </thead>
                 <tbody id="pending-table-tbody" class="divide-y divide-slate-100 text-sm">
@@ -609,10 +943,9 @@
         </section>
 
         <!-- ============================================================
-             VIEW 4: ALL CLIENTS DIRECTORY
+             VIEW 5: ALL CLIENTS DIRECTORY
              ============================================================ -->
         <section id="view-clients" class="hidden space-y-6">
-          <!-- Top Search & Add Client Bar -->
           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-card flex flex-wrap items-center justify-between gap-4">
             <div class="relative flex-1 min-w-[240px] max-w-md">
               <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -625,14 +958,13 @@
             </button>
           </div>
 
-          <!-- Clients Card Grid -->
           <div id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             <!-- Populated dynamically via JS -->
           </div>
         </section>
 
         <!-- ============================================================
-             VIEW 5: WHATSAPP REMINDER LOGS & AUTOMATION SETTINGS
+             VIEW 6: WHATSAPP REMINDER LOGS & AUTOMATION SETTINGS
              ============================================================ -->
         <section id="view-whatsapp" class="hidden space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -658,7 +990,7 @@
                     <input type="checkbox" checked class="w-4 h-4 accent-brand-600 rounded" />
                     <div>
                       <p class="text-xs font-bold text-slate-800">3 Days Before Due Date</p>
-                      <p class="text-[11px] text-slate-500">Polite advance reminder with invoice summary</p>
+                      <p class="text-[11px] text-slate-500">Polite advance reminder with invoice PDF</p>
                     </div>
                   </div>
                   <span class="text-[11px] font-semibold text-brand-600 bg-brand-50 border border-brand-200/70 px-2.5 py-0.5 rounded-full">Recommended</span>
@@ -693,7 +1025,7 @@
                   <label class="text-xs font-bold text-slate-700">Approved WhatsApp Template Body</label>
                   <span class="text-[11px] text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check"></i> Verified Business Template</span>
                 </div>
-                <textarea id="wa-template-input" rows="4" oninput="updateLiveWaPreview()" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">Hello {{client_name}}, this is a gentle reminder from NexGen Digital Solutions regarding Invoice *{{invoice_no}}* for *{{amount}}*, which is due on *{{due_date}}*. Please ignore if already paid. Thank you!</textarea>
+                <textarea id="wa-template-input" rows="4" oninput="updateLiveWaPreview()" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">Hello {{client_name}}, this is a gentle reminder from Digital Whopper regarding Invoice *{{invoice_no}}* for *{{amount}}*, which is due on *{{due_date}}*. Please ignore if already paid. Thank you!</textarea>
                 <div class="flex flex-wrap gap-1.5 mt-2">
                   <span class="text-[10px] font-mono bg-brand-50 text-brand-600 border border-brand-200 px-2 py-0.5 rounded">{{client_name}}</span>
                   <span class="text-[10px] font-mono bg-brand-50 text-brand-600 border border-brand-200 px-2 py-0.5 rounded">{{invoice_no}}</span>
@@ -709,15 +1041,13 @@
                 <h3 class="font-display font-bold text-slate-900 text-base">Live Client WhatsApp Preview</h3>
                 <p class="text-xs text-slate-500 mb-4">How the automated message appears on your client's phone</p>
 
-                <!-- WhatsApp Phone Mock Container -->
                 <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-md max-w-md mx-auto">
-                  <!-- WA Header -->
                   <div class="bg-[#075e54] text-white px-4 py-3 flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
-                      <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center font-bold text-xs">ND</div>
+                      <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center font-bold text-xs">DW</div>
                       <div>
                         <p class="text-xs font-bold flex items-center gap-1">
-                          NexGen Digital Solutions
+                          Digital Whopper
                           <i class="fa-solid fa-circle-check text-sky-300 text-[11px]" title="Verified Business"></i>
                         </p>
                         <p class="text-[10px] text-emerald-200">Official Business Account</p>
@@ -726,10 +1056,8 @@
                     <i class="fa-solid fa-ellipsis-vertical text-white/80 text-xs"></i>
                   </div>
 
-                  <!-- Classic Light WA Chat Wallpaper -->
                   <div class="bg-[#efeae2] p-4 min-h-[230px] flex flex-col justify-end">
                     <div class="bg-white border border-slate-200/80 rounded-xl rounded-tl-none p-3.5 shadow-xs wa-bubble-tail max-w-[92%]">
-                      <!-- PDF Attachment Mock -->
                       <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 mb-2.5 flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded bg-rose-100 text-rose-600 flex items-center justify-center text-sm shrink-0">
                           <i class="fa-solid fa-file-pdf"></i>
@@ -741,7 +1069,7 @@
                       </div>
 
                       <p id="wa-live-preview-text" class="text-xs text-slate-800 leading-relaxed whitespace-pre-line">
-                        Hello Rajesh Sharma, this is a gentle reminder from NexGen Digital Solutions regarding Invoice *INV-2026-104* for *₹88,500*, which is due on *2026-11-27*. Please ignore if already paid. Thank you!
+                        Hello Rajesh Sharma, this is a gentle reminder from Digital Whopper regarding Invoice *INV-2026-104* for *₹88,500*, which is due on *2026-11-22*. Please ignore if already paid. Thank you!
                       </p>
                       <div class="flex items-center justify-end gap-1 mt-1.5 text-[10px] text-slate-400">
                         <span>09:00 AM</span>
@@ -760,12 +1088,12 @@
             </div>
           </div>
 
-          <!-- Delivery Logs Table -->
+          <!-- Delivery Logs Table (Includes Invoices + Offer Letters) -->
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden">
             <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 class="font-display font-bold text-slate-900 text-base">WhatsApp Business Alert Delivery Logs</h3>
-                <p class="text-xs text-slate-500">Live message delivery and read receipt status for all client reminders</p>
+                <p class="text-xs text-slate-500">Live message delivery and read receipt status for Invoice Reminders & HR Offer Letters</p>
               </div>
               <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
                 WhatsApp Business Connected • Active
@@ -777,8 +1105,8 @@
                 <thead>
                   <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
                     <th class="py-3.5 px-5">Timestamp</th>
-                    <th class="py-3.5 px-5">Client & Phone</th>
-                    <th class="py-3.5 px-5">Invoice #</th>
+                    <th class="py-3.5 px-5">Recipient & Phone</th>
+                    <th class="py-3.5 px-5">Document / Ref #</th>
                     <th class="py-3.5 px-5">Trigger Type</th>
                     <th class="py-3.5 px-5">Delivery Status</th>
                   </tr>
@@ -795,14 +1123,83 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 1: WHATSAPP 1-CLICK REMINDER PREVIEW ==================== -->
+  <!-- ==================== MOBILE APP BOTTOM NAVIGATION BAR (<=900px) ==================== -->
+  <nav id="mobile-bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-bottom-nav hidden items-center justify-around px-1 py-1.5">
+    <button onclick="switchView('dashboard')" data-mnav="dashboard" class="mobile-tab active flex-1 flex flex-col items-center justify-center py-1 text-[11px] text-slate-500 transition">
+      <span class="tab-icon-wrap w-9 h-7 rounded-full flex items-center justify-center mb-0.5">
+        <i class="fa-solid fa-house text-sm"></i>
+      </span>
+      <span>Home</span>
+    </button>
+
+    <button onclick="switchView('generate')" data-mnav="generate" class="mobile-tab flex-1 flex flex-col items-center justify-center py-1 text-[11px] text-slate-500 transition">
+      <span class="tab-icon-wrap w-9 h-7 rounded-full flex items-center justify-center mb-0.5">
+        <i class="fa-solid fa-file-circle-plus text-sm"></i>
+      </span>
+      <span>Invoice</span>
+    </button>
+
+    <button onclick="switchView('offer')" data-mnav="offer" class="mobile-tab flex-1 flex flex-col items-center justify-center py-1 text-[11px] text-slate-500 transition">
+      <span class="tab-icon-wrap w-9 h-7 rounded-full flex items-center justify-center mb-0.5">
+        <i class="fa-solid fa-award text-sm"></i>
+      </span>
+      <span>Offer Letter</span>
+    </button>
+
+    <button onclick="switchView('pending')" data-mnav="pending" class="mobile-tab relative flex-1 flex flex-col items-center justify-center py-1 text-[11px] text-slate-500 transition">
+      <span class="tab-icon-wrap w-9 h-7 rounded-full flex items-center justify-center mb-0.5">
+        <i class="fa-solid fa-file-invoice text-sm"></i>
+      </span>
+      <span>Invoices</span>
+      <span id="mobile-pending-dot" class="absolute top-1 right-4 w-2 h-2 rounded-full bg-amber-500"></span>
+    </button>
+
+    <button onclick="toggleMobileMoreDrawer()" data-mnav="more" class="mobile-tab flex-1 flex flex-col items-center justify-center py-1 text-[11px] text-slate-500 transition">
+      <span class="tab-icon-wrap w-9 h-7 rounded-full flex items-center justify-center mb-0.5">
+        <i class="fa-solid fa-grid-2 text-sm"></i>
+      </span>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MOBILE "MORE" BOTTOM SHEET DRAWER ==================== -->
+  <div id="mobile-more-drawer" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/50 backdrop-blur-xs" onclick="if(event.target === this) toggleMobileMoreDrawer()">
+    <div class="bg-white w-full rounded-t-3xl p-5 pb-8 shadow-2xl border-t border-slate-200 space-y-4">
+      <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h4 class="font-display font-bold text-slate-900 text-base">More Agency Tools</h4>
+        <button onclick="toggleMobileMoreDrawer()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="toggleMobileMoreDrawer(); switchView('clients');" class="p-4 rounded-2xl bg-brand-50/70 border border-brand-200/80 text-left hover:bg-brand-50 transition">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center mb-2.5">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <p class="font-display font-bold text-slate-900 text-sm">All Clients</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Directory & GSTINs</p>
+        </button>
+
+        <button onclick="toggleMobileMoreDrawer(); switchView('whatsapp');" class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-left hover:bg-emerald-50 transition">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-2.5">
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+          </div>
+          <p class="font-display font-bold text-slate-900 text-sm">WhatsApp Logs</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Auto-Scheduler & Alerts</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: WHATSAPP 1-CLICK REMINDER / SHARE ==================== -->
   <div id="wa-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-[#075e54] text-white px-5 py-4 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <i class="fa-brands fa-whatsapp text-xl"></i>
           <div>
-            <h4 class="font-display font-bold text-sm">Send WhatsApp Payment Reminder</h4>
+            <h4 class="font-display font-bold text-sm">1-Click WhatsApp Share</h4>
             <p id="wa-modal-recipient" class="text-[11px] text-emerald-200">To: +91 98290 44510</p>
           </div>
         </div>
@@ -829,7 +1226,7 @@
           </button>
           <button id="wa-modal-send-btn" onclick="confirmSendWaReminder()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-2">
             <i class="fa-solid fa-paper-plane"></i>
-            <span>Send WhatsApp Alert Now</span>
+            <span>Send on WhatsApp Now</span>
           </button>
         </div>
       </div>
@@ -873,9 +1270,86 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 3: PRINTABLE A4 INVOICE PDF PREVIEW ==================== -->
+  <div id="pdf-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto" onclick="if(event.target === this) closePdfPreviewModal()">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-file-pdf text-rose-500 text-base"></i>
+          <h4 id="pdf-modal-title" class="font-display font-bold text-slate-900 text-sm">Invoice PDF Preview</h4>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="printSection('print-modal-inv')" class="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-2xs">
+            <i class="fa-solid fa-download"></i>
+            <span>Print / Save PDF</span>
+          </button>
+          <button onclick="closePdfPreviewModal()" class="text-slate-400 hover:text-slate-700 p-1.5">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Crisp A4 Printable Invoice Body -->
+      <div id="pdf-modal-sheet" class="p-6 sm:p-8 bg-white text-slate-800 space-y-5">
+        <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-brand-600 text-white flex items-center justify-center text-xs font-bold">DW</div>
+              <span class="font-display font-extrabold text-base text-slate-900">Digital Whopper</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+              402, Sapphire Corporate Park, Malviya Nagar<br>
+              Jaipur, Rajasthan 302017 • GSTIN: 08AABCD4921K1Z5
+            </p>
+          </div>
+          <div class="text-right">
+            <span class="inline-block px-2.5 py-1 rounded-md bg-brand-50 text-brand-600 font-display font-extrabold text-xs uppercase">TAX INVOICE</span>
+            <p id="m-inv-no" class="font-bold text-sm text-slate-900 mt-1.5">INV-2026-104</p>
+            <p class="text-[11px] text-slate-500">Billed: <span id="m-inv-billed">2026-11-12</span></p>
+            <p class="text-[11px] font-semibold text-rose-600">Due: <span id="m-inv-due">2026-11-22</span></p>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-start gap-4 border-b border-slate-200/80 pb-4">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Billed To</p>
+            <p id="m-inv-client" class="font-bold text-sm text-slate-900 mt-0.5">Supreme Advertising</p>
+            <p id="m-inv-gst" class="text-[11px] text-slate-500">GSTIN: 08AABCS8812L1Z2</p>
+            <p id="m-inv-phone" class="text-[11px] text-emerald-700 font-medium mt-0.5">+91 98290 44510</p>
+          </div>
+          <div id="m-inv-status-wrap" class="text-right"></div>
+        </div>
+
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 text-[10px] font-bold uppercase text-slate-400">
+              <th class="pb-2">Service Description</th>
+              <th class="pb-2 text-right">Amount (Incl. 18% GST)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td id="m-inv-service" class="py-3 font-medium text-slate-800">Agency Digital Marketing & Creative Retainer</td>
+              <td id="m-inv-subtotal" class="py-3 text-right font-semibold text-slate-900">₹88,500</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="border-t border-slate-200 pt-3 flex justify-between items-center text-sm font-extrabold text-brand-600">
+          <span>Total Invoice Payable</span>
+          <span id="m-inv-total" class="text-base">₹88,500</span>
+        </div>
+
+        <div class="pt-3 border-t border-dashed border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Thank you for partnering with Digital Whopper!</span>
+          <span class="font-semibold text-slate-700">UPI: digitalwhopper@icici</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== JAVASCRIPT STATE & INTERACTIVITY ==================== -->
   <script>
-    // ---------- 1. MOCK DATABASE (Realistic Indian Agency Clients) ----------
     const TODAY_STR = "2026-11-27";
 
     let clients = [
@@ -887,20 +1361,23 @@
       { id: 6, name: "Ananya Verma", company: "Verma Studio Jaipur", phone: "+91 99876 30112", gstin: "08AABCV6102H1Z9", totalBilled: 295000, pending: 0 }
     ];
 
+    // Invoices include billedDate so Timeline & Date Range filtering works across months
     let invoices = [
-      { id: "INV-2026-104", clientId: 1, amount: 88500, dueDate: "2026-11-22", status: "overdue", daysText: "5 days overdue", autoCron: true, reminderCount: 2 },
-      { id: "INV-2026-105", clientId: 3, amount: 106200, dueDate: "2026-11-24", status: "overdue", daysText: "3 days overdue", autoCron: true, reminderCount: 1 },
-      { id: "INV-2026-106", clientId: 2, amount: 64900, dueDate: "2026-11-27", status: "due_today", daysText: "Due Today", autoCron: true, reminderCount: 1 },
-      { id: "INV-2026-107", clientId: 4, amount: 35400, dueDate: "2026-11-30", status: "upcoming", daysText: "In 3 days", autoCron: true, reminderCount: 0 },
-      { id: "INV-2026-108", clientId: 5, amount: 29500, dueDate: "2026-12-04", status: "upcoming", daysText: "In 7 days", autoCron: false, reminderCount: 0 },
-      { id: "INV-2026-101", clientId: 6, amount: 118000, dueDate: "2026-11-10", status: "paid", daysText: "Paid on Nov 09", autoCron: false, reminderCount: 1 }
+      { id: "INV-2026-104", clientId: 1, amount: 88500, billedDate: "2026-11-12", dueDate: "2026-11-22", status: "overdue", daysText: "5 days overdue", autoCron: true, reminderCount: 2, service: "Brand Campaign & Social Media Retainer" },
+      { id: "INV-2026-105", clientId: 3, amount: 106200, billedDate: "2026-11-14", dueDate: "2026-11-24", status: "overdue", daysText: "3 days overdue", autoCron: true, reminderCount: 1, service: "E-Commerce Website & Performance Ads" },
+      { id: "INV-2026-106", clientId: 2, amount: 64900, billedDate: "2026-11-20", dueDate: "2026-11-27", status: "due_today", daysText: "Due Today", autoCron: true, reminderCount: 1, service: "Festive Packaging & Reels Production" },
+      { id: "INV-2026-107", clientId: 4, amount: 35400, billedDate: "2026-11-23", dueDate: "2026-11-30", status: "upcoming", daysText: "In 3 days", autoCron: true, reminderCount: 0, service: "Franchise Launch Creatives & Meta Ads" },
+      { id: "INV-2026-108", clientId: 5, amount: 29500, billedDate: "2026-11-25", dueDate: "2026-12-04", status: "upcoming", daysText: "In 7 days", autoCron: false, reminderCount: 0, service: "Catalog Shoot & Influencer Campaign" },
+      { id: "INV-2026-103", clientId: 6, amount: 118000, billedDate: "2026-11-02", dueDate: "2026-11-10", status: "paid", daysText: "Paid on Nov 09", autoCron: false, reminderCount: 1, service: "Full-Stack Portfolio & SEO Setup" },
+      { id: "INV-2026-099", clientId: 1, amount: 142000, billedDate: "2026-10-18", dueDate: "2026-10-28", status: "paid", daysText: "Paid on Oct 27", autoCron: false, reminderCount: 1, service: "Diwali Outdoor & Digital Media Buying" },
+      { id: "INV-2026-098", clientId: 3, amount: 95000, billedDate: "2026-10-08", dueDate: "2026-10-18", status: "paid", daysText: "Paid on Oct 17", autoCron: false, reminderCount: 1, service: "Monthly Creative & Performance Retainer" }
     ];
 
     let waLogs = [
       { time: "Today, 09:00 AM", clientName: "Meenakshi Agarwal", phone: "+91 98291 77321", invoiceId: "INV-2026-106", trigger: "Auto-Scheduler (Due Today)", status: "Read" },
       { time: "Yesterday, 09:00 AM", clientName: "Vikramaditya Singh", phone: "+91 97654 12890", invoiceId: "INV-2026-105", trigger: "Auto-Scheduler (Overdue +2d)", status: "Read" },
-      { time: "25 Nov, 04:15 PM", clientName: "Rajesh Sharma", phone: "+91 98290 44510", invoiceId: "INV-2026-104", trigger: "1-Click Manual Alert", status: "Delivered" },
-      { time: "24 Nov, 09:00 AM", clientName: "Meenakshi Agarwal", phone: "+91 98291 77321", invoiceId: "INV-2026-106", trigger: "Auto-Scheduler (3 Days Before)", status: "Read" }
+      { time: "25 Nov, 04:15 PM", clientName: "Rajesh Sharma", phone: "+91 98290 44510", invoiceId: "INV-2026-104", trigger: "1-Click Invoice Share", status: "Delivered" },
+      { time: "24 Nov, 11:30 AM", clientName: "Riya Malhotra", phone: "+91 98290 88120", invoiceId: "DW/HR/2026/081", trigger: "HR Offer Letter Share", status: "Read" }
     ];
 
     let invoiceLineItems = [
@@ -910,15 +1387,27 @@
 
     let activePendingFilter = "all";
     let activeWaInvoiceId = null;
-    let baseCollectedRevenue = 1485400;
+    let totalWaRemindersSent = 48;
 
-    // ---------- 2. HELPER FUNCTIONS ----------
+    // Dashboard Timeline Filter State
+    let timelinePreset = "all";
+    let timelineFrom = "";
+    let timelineTo = "";
+    let timelineLabel = "All Time";
+
+    // ---------- HELPER FUNCTIONS ----------
     function formatINR(num) {
       return "₹" + Number(num).toLocaleString("en-IN");
     }
 
     function getClientById(id) {
       return clients.find(c => c.id === Number(id)) || clients[0];
+    }
+
+    function printSection(printClass) {
+      document.body.classList.remove("print-invoice", "print-offer", "print-modal-inv");
+      document.body.classList.add(printClass);
+      window.print();
     }
 
     function showToast(message, type = "success") {
@@ -934,128 +1423,240 @@
         ? '<i class="fa-brands fa-whatsapp text-lg"></i>'
         : '<i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>';
 
-      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border ${colors} text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0`;
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border ${colors} text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0`;
       toast.innerHTML = `${icon}<span class="flex-1">${message}</span>`;
       container.appendChild(toast);
 
-      requestAnimationFrame(() => {
-        toast.classList.remove("translate-y-2", "opacity-0");
-      });
-
+      requestAnimationFrame(() => toast.classList.remove("translate-y-2", "opacity-0"));
       setTimeout(() => {
         toast.classList.add("opacity-0", "translate-y-2");
         setTimeout(() => toast.remove(), 300);
-      }, 3600);
+      }, 3500);
     }
 
-    // ---------- 3. NAVIGATION & VIEW SWITCHING ----------
+    // ---------- NAVIGATION & MOBILE DRAWER ----------
     const viewMeta = {
-      dashboard: { title: "Dashboard Overview", sub: "Welcome back, NexGen Digital Solutions • FY 2026-27" },
-      generate: { title: "Generate GST Invoice", sub: "Create tax-compliant invoices with live A4 preview & WhatsApp scheduling" },
-      pending: { title: "Pending & Overdue Payments", sub: "Track due dates, toggle auto-reminders, and collect payments faster" },
+      dashboard: { title: "Dashboard Overview", sub: "Welcome back, Digital Whopper • FY 2026-27" },
+      generate: { title: "Generate GST Invoice", sub: "Create tax-compliant invoices with live A4 preview & WhatsApp sharing" },
+      offer: { title: "Offer Letter Generator", sub: "Create formal HR offer letters with instant PDF export & WhatsApp share" },
+      pending: { title: "All Invoices & Pending Dues", sub: "Download PDFs, share on WhatsApp in 1 click, and track payment status" },
       clients: { title: "All Clients Directory", sub: "Manage client GSTINs, WhatsApp numbers, and billing history" },
       whatsapp: { title: "WhatsApp Logs & Automation", sub: "Configure Daily Auto-Scheduler rules & WhatsApp Business Alert templates" }
     };
 
     function switchView(viewName) {
-      ["dashboard", "generate", "pending", "clients", "whatsapp"].forEach(v => {
+      ["dashboard", "generate", "offer", "pending", "clients", "whatsapp"].forEach(v => {
         document.getElementById(`view-${v}`).classList.add("hidden");
       });
       document.getElementById(`view-${viewName}`).classList.remove("hidden");
 
+      // Desktop sidebar active state
       document.querySelectorAll(".nav-item").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.nav === viewName);
+      });
+
+      // Mobile bottom bar active state
+      document.querySelectorAll(".mobile-tab").forEach(btn => {
+        const target = btn.dataset.mnav;
+        const isMoreActive = target === "more" && (viewName === "clients" || viewName === "whatsapp");
+        btn.classList.toggle("active", target === viewName || isMoreActive);
       });
 
       document.getElementById("page-title").textContent = viewMeta[viewName].title;
       document.getElementById("page-subtitle").textContent = viewMeta[viewName].sub;
 
-      const sidebar = document.getElementById("sidebar");
-      if (!sidebar.classList.contains("-translate-x-full") && window.innerWidth < 1024) {
-        toggleMobileSidebar();
-      }
-
       if (viewName === "dashboard") renderDashboard();
       if (viewName === "generate") renderGenerateInvoiceView();
+      if (viewName === "offer") onOfferFormChange();
       if (viewName === "pending") renderPendingView();
       if (viewName === "clients") renderClientsView();
       if (viewName === "whatsapp") renderWhatsAppView();
     }
 
-    function toggleMobileSidebar() {
-      const sidebar = document.getElementById("sidebar");
-      const backdrop = document.getElementById("sidebar-backdrop");
-      sidebar.classList.toggle("-translate-x-full");
-      backdrop.classList.toggle("hidden");
+    function toggleMobileMoreDrawer() {
+      const drawer = document.getElementById("mobile-more-drawer");
+      drawer.classList.toggle("hidden");
+      drawer.classList.toggle("flex");
     }
 
-    // ---------- 4. RENDER DASHBOARD VIEW ----------
-    function renderDashboard() {
-      const unpaid = invoices.filter(i => i.status !== "paid");
-      const overdue = invoices.filter(i => i.status === "overdue");
-      const pendingSum = unpaid.reduce((acc, item) => acc + item.amount, 0);
+    // ---------- HOME TIMELINE & DATE RANGE FILTER ----------
+    function applyTimelinePreset(preset) {
+      timelinePreset = preset;
+      const fromEl = document.getElementById("filter-from-date");
+      const toEl = document.getElementById("filter-to-date");
 
-      document.getElementById("kpi-total-revenue").textContent = formatINR(baseCollectedRevenue);
-      document.getElementById("kpi-pending-amount").textContent = formatINR(pendingSum);
-      document.getElementById("kpi-pending-count-text").textContent = `Across ${unpaid.length} unpaid invoice${unpaid.length === 1 ? "" : "s"}`;
-      document.getElementById("kpi-overdue-count").textContent = `${overdue.length} Invoice${overdue.length === 1 ? "" : "s"}`;
-      document.getElementById("nav-pending-badge").textContent = unpaid.length;
-      document.getElementById("nav-clients-badge").textContent = clients.length;
+      if (preset === "all") {
+        timelineFrom = "";
+        timelineTo = "";
+        timelineLabel = "All Time";
+        fromEl.value = "";
+        toEl.value = "";
+      } else if (preset === "this_month") {
+        timelineFrom = "2026-11-01";
+        timelineTo = "2026-11-30";
+        timelineLabel = "This Month (Nov 2026)";
+        fromEl.value = timelineFrom;
+        toEl.value = timelineTo;
+      } else if (preset === "last_month") {
+        timelineFrom = "2026-10-01";
+        timelineTo = "2026-10-31";
+        timelineLabel = "Last Month (Oct 2026)";
+        fromEl.value = timelineFrom;
+        toEl.value = timelineTo;
+      } else if (preset === "last_7_days") {
+        timelineFrom = "2026-11-20";
+        timelineTo = "2026-11-27";
+        timelineLabel = "Last 7 Days (20–27 Nov)";
+        fromEl.value = timelineFrom;
+        toEl.value = timelineTo;
+      }
 
-      const tbody = document.getElementById("dashboard-action-tbody");
-      tbody.innerHTML = "";
-
-      unpaid.slice(0, 5).forEach(inv => {
-        const client = getClientById(inv.clientId);
-        const badge = getStatusBadge(inv.status, inv.daysText);
-
-        const tr = document.createElement("tr");
-        tr.className = "hover:bg-slate-50/80 transition";
-        tr.innerHTML = `
-          <td class="py-3.5 px-5 font-bold text-brand-600">${inv.id}</td>
-          <td class="py-3.5 px-5">
-            <p class="font-semibold text-slate-800">${client.company}</p>
-            <p class="text-xs text-slate-400">${client.name} • ${client.phone}</p>
-          </td>
-          <td class="py-3.5 px-5 text-xs font-medium text-slate-600">${inv.dueDate}</td>
-          <td class="py-3.5 px-5 font-bold text-slate-900">${formatINR(inv.amount)}</td>
-          <td class="py-3.5 px-5">${badge}</td>
-          <td class="py-3.5 px-5 text-right">
-            <button onclick="openWaModal('${inv.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-semibold transition">
-              <i class="fa-brands fa-whatsapp text-sm"></i>
-              <span>Send Reminder</span>
-            </button>
-          </td>
-        `;
-        tbody.appendChild(tr);
+      document.querySelectorAll(".tpreset-btn").forEach(btn => {
+        const isActive = btn.dataset.tpreset === preset;
+        btn.className = isActive
+          ? "tpreset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white transition"
+          : "tpreset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
       });
 
-      const activityList = document.getElementById("recent-activity-list");
-      if (activityList) {
-        activityList.innerHTML = "";
-        waLogs.slice(0, 4).forEach(log => {
-          const item = document.createElement("div");
-          item.className = "px-5 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/70 transition";
-          item.innerHTML = `
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base shrink-0">
-                <i class="fa-brands fa-whatsapp"></i>
+      renderDashboard();
+    }
+
+    function applyCustomDateRange() {
+      const fromVal = document.getElementById("filter-from-date").value;
+      const toVal = document.getElementById("filter-to-date").value;
+      timelinePreset = "custom";
+      timelineFrom = fromVal;
+      timelineTo = toVal;
+
+      document.querySelectorAll(".tpreset-btn").forEach(btn => {
+        btn.className = "tpreset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      });
+
+      if (fromVal && toVal) {
+        timelineLabel = `${fromVal} to ${toVal}`;
+      } else if (fromVal) {
+        timelineLabel = `From ${fromVal}`;
+      } else if (toVal) {
+        timelineLabel = `Up to ${toVal}`;
+      } else {
+        timelineLabel = "All Time";
+      }
+
+      renderDashboard();
+    }
+
+    function getFilteredTimelineInvoices() {
+      return invoices.filter(inv => {
+        if (timelineFrom && inv.billedDate < timelineFrom) return false;
+        if (timelineTo && inv.billedDate > timelineTo) return false;
+        return true;
+      });
+    }
+
+    // ---------- RENDER DASHBOARD VIEW ----------
+    function renderDashboard() {
+      const filteredInvoices = getFilteredTimelineInvoices();
+      const totalBilled = filteredInvoices.reduce((acc, i) => acc + i.amount, 0);
+      const paidList = filteredInvoices.filter(i => i.status === "paid");
+      const collectedSum = paidList.reduce((acc, i) => acc + i.amount, 0);
+      const unpaidList = filteredInvoices.filter(i => i.status !== "paid");
+      const pendingSum = unpaidList.reduce((acc, i) => acc + i.amount, 0);
+      const overdueList = filteredInvoices.filter(i => i.status === "overdue");
+      const overdueSum = overdueList.reduce((acc, i) => acc + i.amount, 0);
+
+      // Update Timeline Badges & KPIs
+      document.getElementById("active-timeline-badge").textContent = `Showing: ${timelineLabel}`;
+      document.getElementById("kpi-period-tag").textContent = timelineLabel;
+      document.getElementById("kpi-total-revenue").textContent = formatINR(totalBilled);
+      document.getElementById("kpi-collected-sub").textContent = `Collected: ${formatINR(collectedSum)}`;
+      document.getElementById("kpi-pending-amount").textContent = formatINR(pendingSum);
+      document.getElementById("kpi-pending-count-text").textContent = `Across ${unpaidList.length} unpaid invoice${unpaidList.length === 1 ? "" : "s"}`;
+      document.getElementById("kpi-overdue-amount").textContent = formatINR(overdueSum);
+      document.getElementById("kpi-overdue-badge").textContent = `${overdueList.length} Overdue Invoice${overdueList.length === 1 ? "" : "s"}`;
+      document.getElementById("kpi-total-invoices").textContent = `${filteredInvoices.length} Invoice${filteredInvoices.length === 1 ? "" : "s"}`;
+      document.getElementById("kpi-wa-sent-pill").innerHTML = `<i class="fa-brands fa-whatsapp text-[11px]"></i> ${totalWaRemindersSent} Reminders Sent`;
+
+      // Global badges
+      const allUnpaidCount = invoices.filter(i => i.status !== "paid").length;
+      document.getElementById("nav-pending-badge").textContent = allUnpaidCount;
+      document.getElementById("nav-clients-badge").textContent = clients.length;
+      document.getElementById("mobile-pending-dot").classList.toggle("hidden", allUnpaidCount === 0);
+
+      // 1) Due Soon & Overdue Action Queue Table
+      const actionTbody = document.getElementById("dashboard-action-tbody");
+      actionTbody.innerHTML = "";
+
+      if (unpaidList.length === 0) {
+        actionTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs sm:text-sm text-slate-500">No pending or overdue invoices in <strong>${timelineLabel}</strong>.</td></tr>`;
+      } else {
+        unpaidList.forEach(inv => {
+          const client = getClientById(inv.clientId);
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-slate-50/80 transition";
+          tr.innerHTML = `
+            <td class="py-3.5 px-5 font-bold text-brand-600 whitespace-nowrap">${inv.id}</td>
+            <td class="py-3.5 px-5">
+              <p class="font-semibold text-slate-800">${client.company}</p>
+              <p class="text-xs text-slate-400">${client.name} • ${client.phone}</p>
+            </td>
+            <td class="py-3.5 px-5 text-xs text-slate-600 whitespace-nowrap">
+              <span class="block text-slate-400">Billed: ${inv.billedDate}</span>
+              <span class="font-semibold text-slate-700">Due: ${inv.dueDate}</span>
+            </td>
+            <td class="py-3.5 px-5 font-bold text-slate-900 whitespace-nowrap">${formatINR(inv.amount)}</td>
+            <td class="py-3.5 px-5 whitespace-nowrap">${getStatusBadge(inv.status, inv.daysText)}</td>
+            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center justify-end gap-2">
+                <button onclick="openPdfPreviewModal('${inv.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-600 text-slate-700 hover:text-white border border-slate-200 text-xs font-semibold transition" title="Download Invoice PDF">
+                  <i class="fa-solid fa-file-pdf text-rose-500"></i>
+                  <span>Download PDF</span>
+                </button>
+                <button onclick="openWaModal('${inv.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-semibold transition" title="1-Click WhatsApp Reminder">
+                  <i class="fa-brands fa-whatsapp text-sm"></i>
+                  <span>WhatsApp</span>
+                </button>
               </div>
-              <div>
-                <p class="text-xs sm:text-sm font-semibold text-slate-800">
-                  WhatsApp Alert sent to <span class="text-brand-600">${log.clientName}</span> for <span class="font-bold">${log.invoiceId}</span>
-                </p>
-                <p class="text-[11px] text-slate-400">${log.trigger} • ${log.phone}</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="text-[11px] text-slate-400">${log.time}</span>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${log.status === "Read" ? "bg-sky-50 text-sky-700" : "bg-emerald-50 text-emerald-700"}">
-                <i class="fa-solid fa-check-double text-[10px]"></i> ${log.status}
-              </span>
-            </div>
+            </td>
           `;
-          activityList.appendChild(item);
+          actionTbody.appendChild(tr);
+        });
+      }
+
+      // 2) All Invoices in Selected Timeline Table
+      const timelineTbody = document.getElementById("dashboard-timeline-tbody");
+      document.getElementById("timeline-table-sub").textContent = `Showing ${filteredInvoices.length} invoice${filteredInvoices.length === 1 ? "" : "s"} for ${timelineLabel}`;
+      timelineTbody.innerHTML = "";
+
+      if (filteredInvoices.length === 0) {
+        timelineTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs sm:text-sm text-slate-500">No invoices found for the selected date range.</td></tr>`;
+      } else {
+        filteredInvoices.forEach(inv => {
+          const client = getClientById(inv.clientId);
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-slate-50/80 transition";
+          tr.innerHTML = `
+            <td class="py-3.5 px-5 font-bold text-brand-600 whitespace-nowrap">${inv.id}</td>
+            <td class="py-3.5 px-5">
+              <p class="font-semibold text-slate-800">${client.company}</p>
+              <p class="text-xs text-slate-400">${client.phone}</p>
+            </td>
+            <td class="py-3.5 px-5 text-xs font-medium text-slate-600 whitespace-nowrap">${inv.billedDate}</td>
+            <td class="py-3.5 px-5 font-bold text-slate-900 whitespace-nowrap">${formatINR(inv.amount)}</td>
+            <td class="py-3.5 px-5 whitespace-nowrap">${getStatusBadge(inv.status, inv.daysText)}</td>
+            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center justify-end gap-2">
+                <button onclick="openPdfPreviewModal('${inv.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-600 text-slate-700 hover:text-white border border-slate-200 text-xs font-semibold transition">
+                  <i class="fa-solid fa-download text-[11px]"></i>
+                  <span>PDF</span>
+                </button>
+                <button onclick="openWaModal('${inv.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold transition">
+                  <i class="fa-brands fa-whatsapp"></i>
+                  <span>Share</span>
+                </button>
+              </div>
+            </td>
+          `;
+          timelineTbody.appendChild(tr);
         });
       }
     }
@@ -1073,7 +1674,37 @@
       return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-600 border border-brand-200">${label}</span>`;
     }
 
-    // ---------- 5. GENERATE INVOICE VIEW & LIVE A4 PREVIEW ----------
+    // ---------- INVOICE PDF MODAL PREVIEW ----------
+    function openPdfPreviewModal(invId) {
+      const inv = invoices.find(i => i.id === invId);
+      if (!inv) return;
+      const client = getClientById(inv.clientId);
+
+      document.getElementById("pdf-modal-title").textContent = `${inv.id}_${client.company.replace(/\s+/g, "")}.pdf`;
+      document.getElementById("m-inv-no").textContent = inv.id;
+      document.getElementById("m-inv-billed").textContent = inv.billedDate;
+      document.getElementById("m-inv-due").textContent = inv.dueDate;
+      document.getElementById("m-inv-client").textContent = `${client.company} (${client.name})`;
+      document.getElementById("m-inv-gst").textContent = `GSTIN: ${client.gstin || "Unregistered"}`;
+      document.getElementById("m-inv-phone").textContent = client.phone;
+      document.getElementById("m-inv-status-wrap").innerHTML = getStatusBadge(inv.status, inv.daysText);
+      document.getElementById("m-inv-service").textContent = inv.service || "Agency Digital Marketing & Creative Retainer";
+      document.getElementById("m-inv-subtotal").textContent = formatINR(inv.amount);
+      document.getElementById("m-inv-total").textContent = formatINR(inv.amount);
+
+      const modal = document.getElementById("pdf-preview-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      showToast(`Prepared ${inv.id} PDF ready for download/print.`, "info");
+    }
+
+    function closePdfPreviewModal() {
+      const modal = document.getElementById("pdf-preview-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // ---------- GENERATE INVOICE VIEW & LIVE A4 PREVIEW ----------
     function renderGenerateInvoiceView() {
       const select = document.getElementById("inv-client-select");
       const prevVal = select.value;
@@ -1183,22 +1814,25 @@
       document.getElementById("prev-sgst").textContent = formatINR(sgstAmt);
       document.getElementById("prev-grand-total").textContent = formatINR(grandTotal);
 
-      return { client, invNo, dueDate, grandTotal };
+      return { client, invNo, invDate, dueDate, grandTotal };
     }
 
     function saveNewInvoice(sendWhatsApp) {
-      const { client, invNo, dueDate, grandTotal } = onInvoiceFormChange();
+      const { client, invNo, invDate, dueDate, grandTotal } = onInvoiceFormChange();
       const autoCron = document.getElementById("inv-auto-wa").checked;
+      const firstService = invoiceLineItems[0]?.desc || "Agency Digital Services";
 
       invoices.unshift({
         id: invNo,
         clientId: client.id,
         amount: grandTotal,
+        billedDate: invDate,
         dueDate: dueDate,
         status: dueDate === TODAY_STR ? "due_today" : "upcoming",
         daysText: dueDate === TODAY_STR ? "Due Today" : `Due ${dueDate}`,
         autoCron: autoCron,
-        reminderCount: sendWhatsApp ? 1 : 0
+        reminderCount: sendWhatsApp ? 1 : 0,
+        service: firstService
       });
 
       client.totalBilled += grandTotal;
@@ -1208,6 +1842,7 @@
       document.getElementById("inv-number").value = `INV-2026-${nextNum}`;
 
       if (sendWhatsApp) {
+        totalWaRemindersSent += 1;
         waLogs.unshift({
           time: "Just now",
           clientName: client.name,
@@ -1216,19 +1851,101 @@
           trigger: "New Invoice + PDF Dispatch",
           status: "Delivered"
         });
-        const sentEl = document.getElementById("kpi-wa-sent");
-        const numMatch = sentEl.textContent.match(/\d+/);
-        const currentCount = numMatch ? parseInt(numMatch[0], 10) : 48;
-        sentEl.textContent = `(${currentCount + 1} Sent)`;
         showToast(`Invoice ${invNo} saved & sent to ${client.name} on WhatsApp!`, "whatsapp");
       } else {
-        showToast(`Invoice ${invNo} (${formatINR(grandTotal)}) saved & added to Pending queue!`, "success");
+        showToast(`Invoice ${invNo} (${formatINR(grandTotal)}) saved!`, "success");
       }
 
       switchView("pending");
     }
 
-    // ---------- 6. PENDING & OVERDUE PAYMENTS VIEW ----------
+    // ---------- OFFER LETTER GENERATOR LOGIC ----------
+    function handleOfferRoleSelect() {
+      const roleVal = document.getElementById("off-role-select").value;
+      const customWrap = document.getElementById("off-custom-role-wrap");
+      const deptInput = document.getElementById("off-dept");
+      const salaryInput = document.getElementById("off-monthly-salary");
+
+      if (roleVal === "custom") {
+        customWrap.classList.remove("hidden");
+      } else {
+        customWrap.classList.add("hidden");
+        const rolePresets = {
+          "Senior Video Editor": { dept: "Creative & Post-Production", sal: 45000 },
+          "Performance Marketer": { dept: "Paid Media & Growth", sal: 50000 },
+          "Full-Stack Web Developer": { dept: "Web & Tech Engineering", sal: 60000 },
+          "Social Media & Content Strategist": { dept: "Brand & Content Studio", sal: 38000 },
+          "HR & Client Success Manager": { dept: "Operations & People", sal: 42000 },
+          "Video Editor Intern": { dept: "Creative & Post-Production", sal: 15000 }
+        };
+        if (rolePresets[roleVal]) {
+          deptInput.value = rolePresets[roleVal].dept;
+          salaryInput.value = rolePresets[roleVal].sal;
+        }
+      }
+      onOfferFormChange();
+    }
+
+    function onOfferFormChange() {
+      const name = document.getElementById("off-name").value.trim() || "Candidate Name";
+      const ref = document.getElementById("off-ref").value.trim() || "DW/HR/2026/084";
+      const roleSel = document.getElementById("off-role-select").value;
+      const role = roleSel === "custom"
+        ? (document.getElementById("off-custom-role").value.trim() || "Specialist")
+        : roleSel;
+      const dept = document.getElementById("off-dept").value.trim() || "Operations";
+      const monthly = Number(document.getElementById("off-monthly-salary").value) || 0;
+      const empType = document.getElementById("off-emp-type").value;
+      const joining = document.getElementById("off-joining-date").value || "2026-12-01";
+      const location = document.getElementById("off-location").value.trim() || "Malviya Nagar, Jaipur";
+      const probation = document.getElementById("off-probation").value;
+      const notice = document.getElementById("off-notice").value;
+      const notes = document.getElementById("off-notes").value;
+
+      const annual = monthly * 12;
+      const basicM = Math.round(monthly * 0.7);
+      const hraM = monthly - basicM;
+
+      document.getElementById("prev-off-ref").textContent = ref;
+      document.getElementById("prev-off-name").textContent = name;
+      document.getElementById("prev-off-sign-name").textContent = name;
+      document.getElementById("prev-off-role").textContent = role;
+      document.getElementById("prev-off-dept").textContent = dept;
+      document.getElementById("prev-off-joining").textContent = joining;
+      document.getElementById("prev-off-type").textContent = empType;
+      document.getElementById("prev-off-location").textContent = location;
+      document.getElementById("prev-off-prob-notice").textContent = `${probation} / ${notice}`;
+
+      document.getElementById("prev-off-basic-m").textContent = formatINR(basicM);
+      document.getElementById("prev-off-basic-y").textContent = formatINR(basicM * 12);
+      document.getElementById("prev-off-hra-m").textContent = formatINR(hraM);
+      document.getElementById("prev-off-hra-y").textContent = formatINR(hraM * 12);
+      document.getElementById("prev-off-total-m").textContent = formatINR(monthly);
+      document.getElementById("prev-off-total-y").textContent = formatINR(annual);
+      document.getElementById("prev-off-notes").textContent = notes;
+    }
+
+    function shareOfferOnWhatsApp() {
+      const name = document.getElementById("off-name").value.trim() || "Candidate";
+      const phone = document.getElementById("off-phone").value.trim() || "+91 98290 00000";
+      const ref = document.getElementById("off-ref").value.trim() || "DW/HR/2026/084";
+      const roleSel = document.getElementById("off-role-select").value;
+      const role = roleSel === "custom" ? (document.getElementById("off-custom-role").value.trim() || "Specialist") : roleSel;
+
+      waLogs.unshift({
+        time: "Just now",
+        clientName: `${name} (${role})`,
+        phone: phone,
+        invoiceId: ref,
+        trigger: "HR Offer Letter + PDF Share",
+        status: "Delivered"
+      });
+
+      totalWaRemindersSent += 1;
+      showToast(`Offer Letter PDF (${ref}) sent to ${name} on WhatsApp (${phone})!`, "whatsapp");
+    }
+
+    // ---------- ALL INVOICES & PENDING PAYMENTS VIEW ----------
     function setPendingFilter(filter) {
       activePendingFilter = filter;
       document.querySelectorAll(".pfilter-btn").forEach(btn => {
@@ -1244,9 +1961,13 @@
       const unpaidSum = invoices.filter(i => i.status !== "paid").reduce((s, i) => s + i.amount, 0);
       document.getElementById("pending-view-total").textContent = formatINR(unpaidSum);
 
+      const q = (document.getElementById("invoice-search-input")?.value || "").toLowerCase();
+
       const filtered = invoices.filter(inv => {
-        if (activePendingFilter === "all") return true;
-        return inv.status === activePendingFilter;
+        const client = getClientById(inv.clientId);
+        const matchesStatus = activePendingFilter === "all" || inv.status === activePendingFilter;
+        const matchesQuery = !q || inv.id.toLowerCase().includes(q) || client.company.toLowerCase().includes(q) || client.name.toLowerCase().includes(q);
+        return matchesStatus && matchesQuery;
       });
 
       const tbody = document.getElementById("pending-table-tbody");
@@ -1264,30 +1985,34 @@
         const tr = document.createElement("tr");
         tr.className = "hover:bg-slate-50/80 transition";
         tr.innerHTML = `
-          <td class="py-4 px-5 font-bold text-brand-600">${inv.id}</td>
+          <td class="py-4 px-5 font-bold text-brand-600 whitespace-nowrap">${inv.id}</td>
           <td class="py-4 px-5">
             <p class="font-semibold text-slate-800">${client.company}</p>
             <p class="text-xs text-slate-400">${client.name} • ${client.phone}</p>
           </td>
-          <td class="py-4 px-5 font-bold text-slate-900">${formatINR(inv.amount)}</td>
-          <td class="py-4 px-5 text-xs font-medium text-slate-600">${inv.dueDate}</td>
-          <td class="py-4 px-5">${getStatusBadge(inv.status, inv.daysText)}</td>
+          <td class="py-4 px-5 font-bold text-slate-900 whitespace-nowrap">${formatINR(inv.amount)}</td>
+          <td class="py-4 px-5 text-xs font-medium text-slate-600 whitespace-nowrap">${inv.dueDate}</td>
+          <td class="py-4 px-5 whitespace-nowrap">${getStatusBadge(inv.status, inv.daysText)}</td>
           <td class="py-4 px-5 text-center">
             <input type="checkbox" ${inv.autoCron && !isPaid ? "checked" : ""} ${isPaid ? "disabled" : ""} onchange="toggleInvoiceCron('${inv.id}')" class="w-4 h-4 accent-brand-600 rounded cursor-pointer" title="Toggle Auto-Reminder" />
           </td>
-          <td class="py-4 px-5 text-right">
-            <div class="inline-flex items-center justify-end gap-2">
+          <td class="py-4 px-5 text-right whitespace-nowrap">
+            <div class="inline-flex items-center justify-end gap-1.5">
+              <button onclick="openPdfPreviewModal('${inv.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-600 text-slate-700 hover:text-white border border-slate-200 text-xs font-semibold transition" title="Download Invoice PDF">
+                <i class="fa-solid fa-file-pdf text-rose-500"></i>
+                <span>PDF</span>
+              </button>
+              <button onclick="openWaModal('${inv.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-semibold transition" title="1-Click WhatsApp Share">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>Share</span>
+              </button>
               ${!isPaid ? `
-                <button onclick="openWaModal('${inv.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-semibold transition">
-                  <i class="fa-brands fa-whatsapp"></i>
-                  <span>Remind</span>
-                </button>
-                <button onclick="markInvoicePaid('${inv.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-600 text-brand-600 hover:text-white border border-brand-200 hover:border-brand-600 text-xs font-semibold transition">
+                <button onclick="markInvoicePaid('${inv.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-600 text-brand-600 hover:text-white border border-brand-200 hover:border-brand-600 text-xs font-semibold transition">
                   <i class="fa-solid fa-check"></i>
                   <span>Mark Paid</span>
                 </button>
               ` : `
-                <span class="text-xs font-semibold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Settled</span>
+                <span class="text-xs font-semibold text-emerald-700 px-2"><i class="fa-solid fa-circle-check mr-1"></i>Settled</span>
               `}
             </div>
           </td>
@@ -1310,7 +2035,6 @@
       inv.daysText = "Paid Today";
       inv.autoCron = false;
 
-      baseCollectedRevenue += inv.amount;
       const client = getClientById(inv.clientId);
       client.pending = Math.max(0, client.pending - inv.amount);
 
@@ -1319,7 +2043,7 @@
       showToast(`${inv.id} marked as PAID (${formatINR(inv.amount)})! Auto-reminders stopped.`, "success");
     }
 
-    // ---------- 7. ALL CLIENTS VIEW & ADD CLIENT MODAL ----------
+    // ---------- ALL CLIENTS VIEW & ADD CLIENT MODAL ----------
     function renderClientsView() {
       const query = (document.getElementById("client-search-input")?.value || "").toLowerCase();
       const grid = document.getElementById("clients-grid");
@@ -1418,7 +2142,7 @@
       showToast(`Client "${company}" added with WhatsApp ${phone}!`, "success");
     }
 
-    // ---------- 8. WHATSAPP 1-CLICK MODAL, LOGS & AUTO-SCHEDULER SETTINGS ----------
+    // ---------- WHATSAPP 1-CLICK MODAL, LOGS & AUTO-SCHEDULER ----------
     function buildReminderMessage(inv) {
       const client = getClientById(inv.clientId);
       const tpl = document.getElementById("wa-template-input").value;
@@ -1437,7 +2161,7 @@
 
       document.getElementById("wa-modal-recipient").textContent = `To: ${client.name} (${client.phone})`;
       document.getElementById("wa-modal-message").textContent = buildReminderMessage(inv);
-      document.getElementById("wa-modal-pdf").innerHTML = `<i class="fa-solid fa-file-pdf text-rose-400 mr-1"></i> ${inv.id}_${client.company.replace(/\s+/g, "")}.pdf`;
+      document.getElementById("wa-modal-pdf").innerHTML = `<i class="fa-solid fa-file-pdf text-rose-500 mr-1"></i> ${inv.id}_${client.company.replace(/\s+/g, "")}.pdf`;
 
       const modal = document.getElementById("wa-modal");
       modal.classList.remove("hidden");
@@ -1457,24 +2181,20 @@
       const client = getClientById(inv.clientId);
 
       inv.reminderCount += 1;
+      totalWaRemindersSent += 1;
       waLogs.unshift({
         time: "Just now",
         clientName: client.name,
         phone: client.phone,
         invoiceId: inv.id,
-        trigger: "1-Click Manual Reminder",
+        trigger: "1-Click WhatsApp Share",
         status: "Delivered"
       });
-
-      const sentEl = document.getElementById("kpi-wa-sent");
-      const numMatch = sentEl.textContent.match(/\d+/);
-      const currentCount = numMatch ? parseInt(numMatch[0], 10) : 48;
-      sentEl.textContent = `(${currentCount + 1} Sent)`;
 
       closeWaModal();
       renderDashboard();
       renderWhatsAppView();
-      showToast(`WhatsApp reminder sent to ${client.name} (${client.phone})!`, "whatsapp");
+      showToast(`Invoice PDF & reminder sent to ${client.name} (${client.phone})!`, "whatsapp");
     }
 
     function runBulkDemoReminders() {
@@ -1496,8 +2216,7 @@
         });
       });
 
-      const kpiEl = document.getElementById("kpi-wa-sent");
-      kpiEl.textContent = parseInt(kpiEl.textContent, 10) + targets.length;
+      totalWaRemindersSent += targets.length;
       renderDashboard();
       showToast(`Auto-Scheduler executed: ${targets.length} WhatsApp Business Alerts sent!`, "whatsapp");
     }
@@ -1505,8 +2224,8 @@
     function toggleCronMaster() {
       const isOn = document.getElementById("cron-master-toggle").checked;
       document.getElementById("header-cron-label").textContent = isOn
-        ? "Daily Auto-Scheduler: ON (9:00 AM)"
-        : "Daily Auto-Scheduler: PAUSED";
+        ? "Auto-Reminder: ON (9:00 AM)"
+        : "Auto-Reminder: PAUSED";
       document.getElementById("cron-dot").className = isOn
         ? "w-2 h-2 rounded-full bg-emerald-500 animate-pulse"
         : "w-2 h-2 rounded-full bg-slate-300";
@@ -1514,7 +2233,7 @@
     }
 
     function updateLiveWaPreview() {
-      const sampleInv = invoices[0] || { id: "INV-2026-104", clientId: 1, amount: 88500, dueDate: "2026-11-27" };
+      const sampleInv = invoices[0] || { id: "INV-2026-104", clientId: 1, amount: 88500, dueDate: "2026-11-22" };
       document.getElementById("wa-live-preview-text").textContent = buildReminderMessage(sampleInv);
     }
 
@@ -1528,14 +2247,14 @@
         const tr = document.createElement("tr");
         tr.className = "hover:bg-slate-50/80 transition";
         tr.innerHTML = `
-          <td class="py-3.5 px-5 text-xs text-slate-500 font-medium">${log.time}</td>
+          <td class="py-3.5 px-5 text-xs text-slate-500 font-medium whitespace-nowrap">${log.time}</td>
           <td class="py-3.5 px-5">
             <p class="font-semibold text-slate-800">${log.clientName}</p>
             <p class="text-xs text-slate-400">${log.phone}</p>
           </td>
-          <td class="py-3.5 px-5 font-bold text-brand-600 text-xs">${log.invoiceId}</td>
+          <td class="py-3.5 px-5 font-bold text-brand-600 text-xs whitespace-nowrap">${log.invoiceId}</td>
           <td class="py-3.5 px-5 text-xs text-slate-600">${log.trigger}</td>
-          <td class="py-3.5 px-5">
+          <td class="py-3.5 px-5 whitespace-nowrap">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${isRead ? "bg-sky-50 text-sky-700 border border-sky-200" : "bg-emerald-50 text-emerald-700 border border-emerald-200"}">
               <i class="fa-solid fa-check-double ${isRead ? "text-sky-500" : "text-emerald-600"}"></i>
               <span>${log.status}</span>
@@ -1550,6 +2269,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       renderDashboard();
       renderGenerateInvoiceView();
+      onOfferFormChange();
     });
   </script>
 </body>
